@@ -44,12 +44,12 @@ class Refused(Exception):
     pass
 
 
-def request(action, **fields):
+def request(action, socket_path=SOCKET, **fields):
     """Send one request; raise Refused with a readable reason on failure."""
     try:
         with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as sock:
             sock.settimeout(60)
-            sock.connect(SOCKET)
+            sock.connect(socket_path)
             sock.sendall(json.dumps({"action": action, **fields}).encode() + b"\n")
             with sock.makefile("rb") as stream:
                 data = stream.readline()
@@ -389,8 +389,9 @@ def _user_exists(name):
         return False
 
 
-def serve():
-    admin = Admin()
+def serve(handle):
+    """Answer each request with handle(uid, message), the asker's uid
+    coming from the kernel, not from the message."""
     # systemd passes the listening socket as fd 3.
     listener = socket.socket(fileno=3)
     while True:
@@ -402,7 +403,7 @@ def serve():
                 _pid, uid, _gid = struct.unpack("3i", creds)
                 with conn.makefile("rb") as stream:
                     message = json.loads(stream.readline(65536))
-                reply = admin.handle(uid, message)
+                reply = handle(uid, message)
                 print(f"uid {uid}: {message.get('action')} ok", flush=True)
             except Refused as error:
                 reply = {"error": str(error)}
@@ -468,7 +469,7 @@ def main():
 
     try:
         if args.command == "serve":
-            serve()
+            serve(Admin().handle)
         elif args.command == "list":
             for kid in state.load_config()["kids"]:
                 origin = "configuration" if kid["declared"] else "panel"
