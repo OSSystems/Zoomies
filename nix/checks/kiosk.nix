@@ -864,6 +864,10 @@ pkgs.testers.runNixOSTest {
         fresh.succeed("greetd-try parent 2468")
 
     with subtest("the nftables rules keep little kids offline too"):
+        # The template above lets Kim online at weekends during play time,
+        # so on a weekend afternoon Kim would be online now.
+        fresh.succeed("echo '{}' > /var/lib/zoomies/policy.json")
+        offline_now(fresh, "kim")
         offline(fresh, "kim")
 
     with subtest("with nftables, kids online drop out unless renewed"):
