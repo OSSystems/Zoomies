@@ -15,7 +15,7 @@ import sys
 
 import gi
 
-from . import apps, art, state
+from . import apps, art, kid_pin, state
 from .i18n import N_, _, ngettext
 
 gi.require_version("Gdk", "3.0")
@@ -421,9 +421,16 @@ class Shelf(Gtk.Window):
         bar.pack_start(self.time_left, False, False, 0)
         self.clock = label("", "clock")
         bar.pack_start(self.clock, False, False, 0)
+        buttons = []
+        # Only a kid a grown-up gave a PIN can change it; the screen for it
+        # is the profile screen's pad, so it is an app of its own.
+        if kid_pin.own_kind() is not None:
+            pin = Gtk.Button(label="🔑", tooltip_text=_("My PIN"))
+            pin.connect("clicked", lambda *_args: subprocess.Popen(["zoomies-change-pin"]))
+            buttons.append(pin)
         switch = Gtk.Button(label="👋", tooltip_text=_("Switch player"))
         power = Gtk.Button(label="⏻", tooltip_text=_("Turn off"))
-        for button in (switch, power):
+        for button in (*buttons, switch, power):
             button.get_style_context().add_class("round")
             bar.pack_start(button, False, False, 0)
         self.switch = Ask(self, _("Stop and switch player?"), _("Switch"), lambda: self._session("--logout"))

@@ -44,11 +44,11 @@ class Refused(Exception):
     pass
 
 
-def request(action, socket_path=SOCKET, **fields):
+def request(action, socket_path=SOCKET, timeout=60, **fields):
     """Send one request; raise Refused with a readable reason on failure."""
     try:
         with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as sock:
-            sock.settimeout(60)
+            sock.settimeout(timeout)
             sock.connect(socket_path)
             sock.sendall(json.dumps({"action": action, **fields}).encode() + b"\n")
             with sock.makefile("rb") as stream:

@@ -21,7 +21,9 @@ import subprocess
 import sys
 
 from . import hashing, state
+from .i18n import N_
 
+SOCKET = os.environ.get("ZOOMIES_KID_PIN_SOCKET", "/run/zoomies-kid-pin.sock")
 PINS = os.path.join(state.STATE_DIR, "kid-pins.json")
 FAILLOCK_DIR = os.path.join(state.STATE_DIR, "faillock")
 KID_GROUPS = ("zoomies-kids", "zoomies-older")
@@ -159,18 +161,78 @@ def pam_check(user, secret):
     return matches(user, secret)
 
 
+def own_kind():
+    """For a kid's session: the kind of PIN the kid has, or None, also when
+    the service cannot tell."""
+    from .admin import Refused, request
+
+    try:
+        # The screens wait for this as they start; a busy service must not
+        # hold them up for long.
+        return request("status", socket_path=SOCKET, timeout=5)["kind"]
+    except (Refused, KeyError):
+        return None
+
+
+def pam_own(user, secret):
+    """Only the kid's own PIN, as asked before the kid changes it."""
+    return is_kid(user) and matches(user, secret)
+
+
+def handle(uid, message):
+    """A kid's own PIN, through the socket every kid can reach: whether the
+    kid has one, and changing it. Only a grown-up gives or takes a PIN, and
+    picks its kind."""
+    from .admin import Refused
+
+    user = pwd.getpwuid(uid).pw_name
+    if not is_kid(user) or user not in state.kids_by_user():
+        raise Refused(N_("only kids change their PIN here"))
+    action = message.get("action")
+    if action == "status":
+        return {"kind": kinds().get(user)}
+    if action != "change":
+        raise Refused(f"unknown action {action!r}")
+    # From reading the PIN to saving the new one, so a grown-up who takes
+    # the PIN away or sets another meanwhile is not undone.
+    with changing():
+        kind = kinds().get(user)
+        if kind is None:
+            raise Refused(N_("only a grown-up can give you a PIN"))
+        old, new = str(message.get("old", "")), str(message.get("new", ""))
+        if not valid(kind, new):
+            if kind == "pictures":
+                raise Refused(N_("the PIN must be 4 pictures"))
+            raise Refused(N_("the PIN must be 4 digits"))
+        # PAM checks the old PIN, so wrong ones count towards the kid's
+        # lock, as on the profile screen.
+        if not valid(kind, old) or not pamtester("zoomies-kid-pin", user, old):
+            if not pamtester("zoomies-pin-lock", user, ""):
+                raise Refused(N_("too many wrong PINs, ask a grown-up or wait a little"))
+            raise Refused(N_("that is not your PIN"))
+        save(user, kind, new)
+    return {}
+
+
 def main():
     parser = argparse.ArgumentParser(prog="zoomies-kid-pin")
     commands = parser.add_subparsers(dest="command", required=True)
-    for name in ("open", "check"):
+    for name in ("open", "check", "own", "serve"):
         commands.add_parser(name, help=argparse.SUPPRESS)
     args = parser.parse_args()
+    if args.command == "serve":
+        from .admin import serve
+
+        serve(handle)
+        return
     user = os.environ.get("PAM_USER", "")
     try:
         if args.command == "open":
             ok = pam_open(user)
-        else:
+        elif args.command == "check":
             ok = pam_check(user, read_secret())
+        else:
+            ok = pam_own(user, read_secret())
     except Exception as error:  # noqa: BLE001 - whatever breaks, keep kids out
         print(f"{user}: {error!r}", file=sys.stderr)
         ok = False

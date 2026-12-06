@@ -533,6 +533,50 @@ pkgs.testers.runNixOSTest {
         log_out("lia")
         machine.succeed(as_parent("zoomies-profile kid-pin lia off"))
 
+    def change_own_pin(user, old, new):
+        request = json.dumps({"action": "change", "old": old, "new": new})
+        return machine.succeed(
+            # A wrong PIN takes PAM's delay to answer; socat must not give
+            # up half a second after the request is out.
+            f"echo '{request}' | runuser -u {user} -- socat -t 30 - UNIX-CONNECT:/run/zoomies-kid-pin.sock"
+        )
+
+
+    with subtest("a kid changes their own PIN, but only a grown-up gives or takes one"):
+        def refused(reason, user, old, new):
+            reply = change_own_pin(user, old, new)
+            assert reason in reply, f"{user}: {reply}"
+
+        refused("grown-up", "ben", "", "5555")
+        machine.succeed(kid_pin("lia", "digits", "4321"))
+        refused("not your PIN", "lia", "1111", "5555")
+        kid_pin_failures("lia", 1)
+        refused("4 digits", "lia", "4321", "99")
+        for user in ("parent", "greeter"):
+            refused("only kids", user, "4321", "5555")
+        machine.succeed("greetd-try lia 4321")
+        # The screen a kid uses, which the older kids' shelf starts.
+        restart_greeter()
+        for _ in range(2):
+            machine.send_key("right")
+            machine.sleep(1)
+        machine.send_key("ret")
+        machine.sleep(2)
+        machine.send_chars("4321\n")
+        wait_for_ready("zoomies-launcher", "lia")
+        machine.succeed("${asGame} lia zoomies-change-pin >/dev/null 2>&1 &")
+        wait_for_ready("zoomies-change-pin", "lia")
+        machine.screenshot("kid-change-pin")
+        for pin in ("4321", "5555", "5555"):
+            machine.send_chars(f"{pin}\n")
+            machine.sleep(1)
+        machine.wait_until_fails("pgrep -u lia -f zoomies-change-pin", timeout=30)
+        machine.succeed(as_parent("zoomies-profile kid-pin lia") + " | grep -q '\"kind\": \"digits\"'")
+        machine.fail("greetd-try lia 4321")
+        machine.succeed("greetd-try lia 5555")
+        log_out("lia")
+        machine.succeed(as_parent("zoomies-profile kid-pin lia off"))
+
     with subtest("an older kid gets the desktop"):
         restart_greeter()
         # Tiles: ana, ben, lia, then the kids added above.

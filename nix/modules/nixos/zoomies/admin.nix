@@ -1,6 +1,6 @@
 # The panel and the first-boot wizard run unprivileged; this root service
 # does the few things they need root for: creating kid accounts, setting
-# the PIN, the network and remote access. Only the grown-up and the greeter
+# the PINs, the network and remote access. Only the grown-up and the greeter
 # can reach its socket.
 {
   config,
@@ -41,11 +41,27 @@ in
           Restart = "on-failure";
         };
       };
+      # Kids must stay out of every group but their own, so they change
+      # their PIN through a socket of their own, which only does that.
+      services.zoomies-kid-pin = {
+        description = "Zoomies kids changing their PIN";
+        serviceConfig = {
+          ExecStart = "${cfg.package}/bin/zoomies-kid-pin serve";
+          Restart = "on-failure";
+        };
+      };
       sockets.zoomies-admin = {
         socketConfig = {
           ListenStream = "/run/zoomies-admin.sock";
           SocketGroup = "zoomies-setup";
           SocketMode = "0660";
+        };
+        wantedBy = [ "sockets.target" ];
+      };
+      sockets.zoomies-kid-pin = {
+        socketConfig = {
+          ListenStream = "/run/zoomies-kid-pin.sock";
+          SocketMode = "0666";
         };
         wantedBy = [ "sockets.target" ];
       };

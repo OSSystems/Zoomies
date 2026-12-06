@@ -243,13 +243,23 @@ in
           sshd.rules = lib.mkIf cfg.remoteAccess.enable lockout;
           # Kids could otherwise guess the PIN with su; grown-ups use sudo.
           su.requireWheel = true;
-          # The grown-ups PIN typed on a kid's PIN pad: the check there asks
-          # this, so wrong tries count towards the grown-ups lock too. Only
-          # root may ask.
           zoomies-grown-up-pin.text = ''
             auth requisite ${pam}/pam_rootok.so
             auth required ${faillock} preauth ${lib.concatStringsSep " " options}
             auth [success=1 default=bad] ${pam}/pam_unix.so
+            auth [default=die] ${faillock} authfail ${lib.concatStringsSep " " options}
+            auth sufficient ${faillock} authsucc ${lib.concatStringsSep " " options}
+            auth required ${pam}/pam_deny.so
+          '';
+          # The grown-ups PIN typed on a kid's PIN pad: the check there asks
+          # this, so wrong tries count towards the grown-ups lock too. Only
+          # root may ask.
+          # A kid's PIN, asked before the kid changes it, so wrong ones
+          # count towards the kid's lock. Only root may ask.
+          zoomies-kid-pin.text = ''
+            auth requisite ${pam}/pam_rootok.so
+            auth required ${faillock} preauth ${lib.concatStringsSep " " options}
+            auth [success=1 default=bad] ${pam}/pam_exec.so quiet expose_authtok ${kidPin} own
             auth [default=die] ${faillock} authfail ${lib.concatStringsSep " " options}
             auth sufficient ${faillock} authsucc ${lib.concatStringsSep " " options}
             auth required ${pam}/pam_deny.so

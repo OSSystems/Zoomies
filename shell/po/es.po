@@ -190,6 +190,18 @@ msgstr "Listo"
 msgid "Type the kid's name first."
 msgstr "Escribe primero el nombre del niño."
 
+msgid "only kids change their PIN here"
+msgstr "aquí solo los niños cambian su PIN"
+
+msgid "only a grown-up can give you a PIN"
+msgstr "solo un adulto puede darte un PIN"
+
+msgid "too many wrong PINs, ask a grown-up or wait a little"
+msgstr "demasiados PIN incorrectos, pide ayuda a un adulto o espera un poco"
+
+msgid "that is not your PIN"
+msgstr "ese no es tu PIN"
+
 #, python-brace-format
 msgid "Hi, {name}!"
 msgstr "¡Hola, {name}!"
@@ -204,6 +216,9 @@ msgstr ""
 msgid "Pick a game!"
 msgstr "¡Elige un juego!"
 
+msgid "My PIN"
+msgstr "Mi PIN"
+
 msgid "Switch player"
 msgstr "Cambiar de jugador"
 
@@ -217,6 +232,9 @@ msgstr "{game} no se abrió. ¡Elige otro!"
 #, python-brace-format
 msgid "Starting {game}…"
 msgstr "Abriendo {game}…"
+
+msgid "Your new PIN is saved!"
+msgstr "¡Tu PIN nuevo está guardado!"
 
 msgid "Almost time to stop. Pick something quick!"
 msgstr "Ya casi hay que parar. ¡Elige algo rápido!"
@@ -430,6 +448,20 @@ msgstr "los PIN nuevos son distintos"
 
 msgid "🔑 Change the PIN"
 msgstr "🔑 Cambiar el PIN"
+
+msgid "🔑 Your PIN now"
+msgstr "🔑 Tu PIN de ahora"
+
+msgid "🔑 Your new PIN"
+msgstr "🔑 Tu PIN nuevo"
+
+msgid "🔑 The new PIN once more"
+msgstr "🔑 El PIN nuevo otra vez"
+
+msgid ""
+"🔑\n"
+"You have no PIN. A grown-up can give you one."
+msgstr "🔑\nNo tienes PIN. Un adulto puede darte uno."
 
 msgid "Write and study"
 msgstr "Escribir y estudiar"

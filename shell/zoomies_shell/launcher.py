@@ -11,7 +11,7 @@ import signal
 import subprocess
 import sys
 
-from . import apps, state, ui
+from . import apps, kid_pin, pin_change, state, ui
 from .i18n import _
 from .ui import GLib, Gtk
 from gi.repository import Gio, Pango
@@ -93,6 +93,13 @@ class Launcher(Gtk.ApplicationWindow):
             css_classes=["bubble"],
         )
         bottom.append(self.bubble)
+        # Only a kid a grown-up gave a PIN can change it.
+        self.pin_kind = kid_pin.own_kind()
+        if self.pin_kind is not None:
+            pin = ui.big_button(None, "subtle", "🔑")
+            pin.set_tooltip_text(_("My PIN"))
+            pin.connect("clicked", lambda *_args: self.change_pin())
+            bottom.append(pin)
         switch = ui.big_button(_("Switch player"), "subtle", "👋")
         switch.connect(
             "clicked",
@@ -205,6 +212,16 @@ class Launcher(Gtk.ApplicationWindow):
             return GLib.SOURCE_REMOVE
 
         GLib.timeout_add_seconds(3, kill)
+
+    def change_pin(self):
+        def done(changed):
+            self.overlay.close()
+            if changed:
+                self.bubble.set_label(_("Your new PIN is saved!"))
+
+        change = pin_change.ChangePin(self.kid, self.pin_kind, done)
+        self.overlay.show(change)
+        change.grab_focus()
 
     def leave(self):
         self.stop_game()
