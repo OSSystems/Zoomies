@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: zoomies\n"
 "Report-Msgid-Bugs-To: https://github.com/OSSystems/zoomies/issues\n"
-"POT-Creation-Date: 2026-12-06 10:49-0300\n"
+"POT-Creation-Date: 2026-12-06 10:51-0300\n"
 "PO-Revision-Date: 2026-11-15 00:00-0300\n"
 "Last-Translator: Zoomies\n"
 "Language-Team: Spanish\n"
@@ -43,11 +43,11 @@ msgstr "demasiados PIN incorrectos, espera un minuto"
 msgid "wrong PIN"
 msgstr "PIN incorrecto"
 
-msgid "remote access is not available on this system"
-msgstr "el acceso remoto no está disponible en este sistema"
-
 msgid "set the grown-ups PIN first"
 msgstr "primero define el PIN de los adultos"
+
+msgid "remote access is not available on this system"
+msgstr "el acceso remoto no está disponible en este sistema"
 
 msgid "the PIN must be 4 to 12 digits"
 msgstr "el PIN debe tener de 4 a 12 dígitos"
@@ -63,6 +63,12 @@ msgstr "el avatar debe ser un solo emoji"
 
 msgid "older kid profiles are disabled on this system"
 msgstr "los perfiles de niños mayores están desactivados en este sistema"
+
+msgid "the PIN must be 4 pictures"
+msgstr "el PIN debe tener 4 dibujos"
+
+msgid "the PIN must be 4 digits"
+msgstr "el PIN debe tener 4 dígitos"
 
 msgid "this kid is set in the system configuration"
 msgstr "este niño está definido en la configuración del sistema"

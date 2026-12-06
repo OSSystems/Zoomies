@@ -20,7 +20,7 @@ import sys
 import time
 import unicodedata
 
-from . import hashing, state
+from . import hashing, kid_pin, state
 from .i18n import N_
 
 SOCKET = os.environ.get("ZOOMIES_ADMIN_SOCKET", "/run/zoomies-admin.sock")
@@ -88,11 +88,11 @@ class Admin:
     def pin_set(self):
         return hashing.usable(self.shadow_hash())
 
-    def pin_locked(self):
+    def pin_locked(self, user=None):
         # pam_faillock answers with the limits the logins use; a PAM service
         # that only reads its count never counts as a try itself.
         result = subprocess.run(
-            ["pamtester", "zoomies-pin-lock", self.parent, "authenticate"],
+            ["pamtester", "zoomies-pin-lock", user or self.parent, "authenticate"],
             capture_output=True,
             text=True,
             env={**os.environ, "LC_ALL": "C"},
@@ -125,7 +125,19 @@ class Admin:
         if action == "status":
             return {"pinSet": self.pin_set()}
         if action == "pin-locked":
-            return {"locked": self.pin_locked()}
+            user = message.get("user")
+            if user is not None:
+                self.kid(user)
+            return {"locked": self.pin_locked(user)}
+        if action == "kid-pins":
+            # Only which kids have one, so the profile screen knows which
+            # pad to show; never the hashes.
+            return {"pins": kid_pin.kinds()}
+        if action in ("set-kid-pin", "clear-kid-pin", "unlock-kid"):
+            if not self.pin_set():
+                raise Refused(N_("set the grown-ups PIN first"))
+            self.authorize(uid, message)
+            return getattr(self, action.replace("-", "_"))(message)
         if action == "set-pin":
             return self.set_pin(uid, message)
         if action in NETWORK_ACTIONS:
@@ -208,6 +220,37 @@ class Admin:
             candidate = f"{base}{n}"
         return candidate
 
+    @staticmethod
+    def kid(user):
+        """Any kid, from the configuration or the panel."""
+        if user not in state.kids_by_user():
+            raise Refused(f"no kid called {user!r}")
+        return user
+
+    def set_kid_pin(self, message):
+        user = self.kid(message.get("user"))
+        kind = message.get("kind")
+        if kind not in kid_pin.FORMATS:
+            raise Refused(f"unknown kind of PIN {kind!r}")
+        new = str(message.get("new", ""))
+        if not kid_pin.valid(kind, new):
+            if kind == "pictures":
+                raise Refused(N_("the PIN must be 4 pictures"))
+            raise Refused(N_("the PIN must be 4 digits"))
+        kid_pin.save(user, kind, new)
+        unlock(user)
+        return {}
+
+    def clear_kid_pin(self, message):
+        user = self.kid(message.get("user"))
+        kid_pin.remove(user)
+        unlock(user)
+        return {}
+
+    def unlock_kid(self, message):
+        unlock(self.kid(message.get("user")))
+        return {}
+
     def runtime_kid(self, user):
         profiles = state.load_profiles()
         for kid in profiles["kids"]:
@@ -268,7 +311,15 @@ class Admin:
             if subprocess.run(["pgrep", "-u", user], capture_output=True).returncode:
                 break
             time.sleep(0.25)
+        # A new kid could get the same name, and must not inherit the PIN.
+        # First, so a PIN file that cannot be read stops the removal before
+        # the account is gone.
+        kid_pin.remove(user)
         subprocess.run(["userdel", "--remove", user], check=True)
+        try:
+            os.remove(os.path.join(kid_pin.FAILLOCK_DIR, user))
+        except FileNotFoundError:
+            pass
         profiles["kids"].remove(kid)
         state.write_json(state.PROFILES, profiles)
         policy = state.load_policy()
@@ -279,6 +330,21 @@ class Admin:
                 day.pop(user, None)
         state.save_policy(policy)
         return {}
+
+
+def unlock(user):
+    """Forgets the user's wrong PINs, and with them the lock."""
+    subprocess.run(
+        [
+            os.environ.get("ZOOMIES_FAILLOCK", "faillock"),
+            "--dir",
+            kid_pin.FAILLOCK_DIR,
+            "--user",
+            user,
+            "--reset",
+        ],
+        check=True,
+    )
 
 
 def set_remote_access(on):
@@ -387,6 +453,15 @@ def main():
     address.add_argument("--dns", default="", help="DNS servers, with --fixed")
     remote = commands.add_parser("remote-access", help="SSH for the grown-up account")
     remote.add_argument("state", nargs="?", choices=["on", "off"])
+    kid = commands.add_parser(
+        "kid-pin",
+        help="a kid's own PIN, asked when the kid picks the avatar",
+        description="Without KIND, show the kid's PIN. A picture PIN is the places "
+        "tapped on the 3x3 grid of pictures, 1 to 9, left to right, top to bottom.",
+    )
+    kid.add_argument("user")
+    kid.add_argument("kind", nargs="?", choices=["digits", "pictures", "off", "unlock"])
+    kid.add_argument("--stdin", action="store_true", help="read the new PIN as one line")
     pin = commands.add_parser("set-pin")
     pin.add_argument("--stdin", action="store_true", help="read old and new PIN as two lines")
     args = parser.parse_args()
@@ -440,6 +515,23 @@ def main():
             else:
                 reply = request("remote-access")
             print(json.dumps(reply))
+        elif args.command == "kid-pin":
+            if args.kind is None:
+                kind = request("kid-pins")["pins"].get(args.user)
+                locked = request("pin-locked", user=args.user)["locked"]
+                print(json.dumps({"kind": kind, "locked": locked}))
+            elif args.kind == "off":
+                request("clear-kid-pin", user=args.user)
+            elif args.kind == "unlock":
+                request("unlock-kid", user=args.user)
+            else:
+                if args.stdin:
+                    new = sys.stdin.readline().rstrip("\n")
+                else:
+                    new = getpass.getpass("New PIN: ")
+                    if getpass.getpass("New PIN again: ") != new:
+                        sys.exit("The PINs do not match.")
+                request("set-kid-pin", user=args.user, kind=args.kind, new=new)
         elif args.command == "set-pin":
             if args.stdin:
                 # First line the current PIN (empty when none), then the new one.

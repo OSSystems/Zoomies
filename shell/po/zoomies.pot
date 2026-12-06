@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 10:49-0300\n"
+"POT-Creation-Date: 2026-12-06 10:51-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -48,10 +48,10 @@ msgstr ""
 msgid "wrong PIN"
 msgstr ""
 
-msgid "remote access is not available on this system"
+msgid "set the grown-ups PIN first"
 msgstr ""
 
-msgid "set the grown-ups PIN first"
+msgid "remote access is not available on this system"
 msgstr ""
 
 msgid "the PIN must be 4 to 12 digits"
@@ -67,6 +67,12 @@ msgid "the avatar must be a single emoji"
 msgstr ""
 
 msgid "older kid profiles are disabled on this system"
+msgstr ""
+
+msgid "the PIN must be 4 pictures"
+msgstr ""
+
+msgid "the PIN must be 4 digits"
 msgstr ""
 
 msgid "this kid is set in the system configuration"

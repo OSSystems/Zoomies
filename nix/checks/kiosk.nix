@@ -442,6 +442,77 @@ pkgs.testers.runNixOSTest {
         machine.succeed("grep -q pam_wheel.so /etc/pam.d/su")
         machine.fail("echo 5678 | timeout 10 runuser -u max -- su -c true parent")
 
+    def kid_pin(user, kind, pin):
+        return f"echo {pin} | " + as_parent(f"zoomies-profile kid-pin {user} {kind} --stdin")
+
+
+    def kid_pin_failures(user, count):
+        machine.succeed(
+            f"[ \"$(faillock --dir /var/lib/zoomies/faillock --user {user} | grep -c ' V$')\" = {count} ]"
+        )
+
+
+    with subtest("only grown-ups give a kid a PIN, and PAM asks for it"):
+        machine.succeed("greetd-try lia")
+        machine.fail("echo 4321 | runuser -u lia -- zoomies-profile kid-pin lia digits --stdin")
+        machine.fail("echo 4321 | runuser -u greeter -- zoomies-profile kid-pin lia digits --stdin")
+        machine.fail(kid_pin("lia", "digits", "12"))
+        machine.succeed(kid_pin("lia", "digits", "4321"))
+        # Anyone who reads the hash of a 4-digit PIN finds the PIN.
+        machine.succeed("stat -c '%a %U' /var/lib/zoomies/kid-pins.json | grep -qx '600 root'")
+        machine.fail("runuser -u parent -- cat /var/lib/zoomies/kid-pins.json")
+        machine.succeed(as_parent("zoomies-profile kid-pin lia") + " | grep -q '\"kind\": \"digits\"'")
+        machine.fail("greetd-try lia")
+        machine.fail("greetd-try lia 1111")
+        machine.succeed("greetd-try lia 4321")
+        kid_pin_failures("lia", 0)
+        machine.succeed("greetd-try ben")
+        # Older kids take another way through the rules.
+        machine.succeed(kid_pin("max", "digits", "2468"))
+        machine.fail("greetd-try max")
+        machine.fail("greetd-try max 1111")
+        machine.succeed("greetd-try max 2468")
+        machine.succeed(as_parent("zoomies-profile kid-pin max off"))
+        machine.succeed("greetd-try max")
+
+    with subtest("the grown-ups PIN opens a kid's account, and guesses count against it"):
+        machine.succeed("greetd-try lia grown-up:5678")
+        machine.fail("greetd-try lia grown-up:0000")
+        wait_for_pin_failures(1)
+        kid_pin_failures("lia", 1)
+        # Only on a kid's account: the grown-ups own needs the plain PIN.
+        machine.fail("greetd-try parent grown-up:5678")
+        machine.succeed("faillock --dir /var/lib/zoomies/faillock --user parent --reset")
+        # No PIN gets a kid past screen time.
+        machine.succeed("cp /var/lib/zoomies/policy.json /tmp/policy.json")
+        write_state("policy", {"kids": {"lia": {"dailyMinutes": 0}}})
+        machine.fail("greetd-try lia 4321")
+        machine.fail("greetd-try lia grown-up:5678")
+        machine.succeed("cp /tmp/policy.json /var/lib/zoomies/policy.json")
+        machine.succeed("greetd-try lia 4321")
+
+    with subtest("a kid PIN opens nothing but the profile screen"):
+        machine.succeed("grep -q '^lia:!' /etc/shadow")
+        # su is not here: root, who runs these, passes it without one.
+        for service in ("login", "sshd"):
+            machine.fail(f"echo 4321 | ${lib.getExe pkgs.pamtester} {service} lia authenticate")
+
+    with subtest("a picture PIN, and guessing locks only that kid"):
+        machine.fail(kid_pin("lia", "pictures", "9130"))
+        machine.succeed(kid_pin("lia", "pictures", "9137"))
+        machine.fail("greetd-try lia 4321")
+        for _ in range(4):
+            machine.fail("greetd-try lia 1111")
+        kid_pin_failures("lia", 5)
+        machine.fail("greetd-try lia 9137")
+        machine.succeed(as_parent("zoomies-profile kid-pin lia") + " | grep -q '\"locked\": true'")
+        machine.succeed("greetd-try parent 5678")
+        machine.succeed("greetd-try ben")
+        machine.succeed(as_parent("zoomies-profile kid-pin lia unlock"))
+        machine.succeed("greetd-try lia 9137")
+        machine.succeed(as_parent("zoomies-profile kid-pin lia off"))
+        machine.succeed("greetd-try lia")
+
     with subtest("an older kid gets the desktop"):
         restart_greeter()
         # Tiles: ana, ben, lia, then the kids added above.
