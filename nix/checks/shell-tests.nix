@@ -1,4 +1,5 @@
-# The screen time and internet rules are plain logic, tested without a VM.
+# The screen time and internet rules and the PIN hashes are plain logic,
+# tested without a VM.
 { lib, pkgs, ... }:
 
 let
@@ -12,6 +13,7 @@ let
 in
 pkgs.runCommand "zoomies-shell-tests" { nativeBuildInputs = [ pkgs.python3 ]; } ''
   cd ${src}
+  export ZOOMIES_LIBCRYPT=${pkgs.libxcrypt}/lib/libcrypt.so.2
   python3 -m unittest discover -s tests -v
   touch $out
 ''

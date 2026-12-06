@@ -8,7 +8,6 @@ before any PIN exists only the PIN itself can be set.
 """
 
 import argparse
-import ctypes
 import getpass
 import json
 import os
@@ -21,7 +20,7 @@ import sys
 import time
 import unicodedata
 
-from . import state
+from . import hashing, state
 from .i18n import N_
 
 SOCKET = os.environ.get("ZOOMIES_ADMIN_SOCKET", "/run/zoomies-admin.sock")
@@ -70,9 +69,6 @@ class Admin:
     def __init__(self):
         self.failures = 0
         self.locked_until = 0
-        self.crypt = ctypes.CDLL(os.environ.get("ZOOMIES_LIBCRYPT", "libcrypt.so.2")).crypt
-        self.crypt.argtypes = [ctypes.c_char_p, ctypes.c_char_p]
-        self.crypt.restype = ctypes.c_char_p
 
     @property
     def parent(self):
@@ -90,8 +86,7 @@ class Admin:
         return "!"
 
     def pin_set(self):
-        stored = self.shadow_hash()
-        return bool(stored) and not stored.startswith(("!", "*"))
+        return hashing.usable(self.shadow_hash())
 
     def pin_locked(self):
         # pam_faillock answers with the limits the logins use; a PAM service
@@ -111,12 +106,9 @@ class Admin:
     def check_pin(self, pin):
         if time.monotonic() < self.locked_until:
             raise Refused(N_("too many wrong PINs, wait a minute"))
-        stored = self.shadow_hash()
-        if pin and self.pin_set():
-            result = self.crypt(str(pin).encode(), stored.encode())
-            if result and result.decode() == stored:
-                self.failures = 0
-                return
+        if hashing.matches(pin, self.shadow_hash()):
+            self.failures = 0
+            return
         self.failures += 1
         if self.failures >= MAX_FAILURES:
             self.failures = 0
