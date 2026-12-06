@@ -3,13 +3,14 @@ msgid ""
 msgstr ""
 "Project-Id-Version: zoomies\n"
 "Report-Msgid-Bugs-To: https://github.com/OSSystems/zoomies/issues\n"
+"POT-Creation-Date: 2026-12-06 13:06-0300\n"
+"PO-Revision-Date: 2026-11-15 00:00-0300\n"
+"Last-Translator: Zoomies\n"
+"Language-Team: Brazilian Portuguese\n"
 "Language: pt_BR\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"PO-Revision-Date: 2026-11-15 00:00-0300\n"
-"Last-Translator: Zoomies\n"
-"Language-Team: Brazilian Portuguese\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
 msgid "type the address"
@@ -42,11 +43,11 @@ msgstr "muitos PINs errados, espere um minuto"
 msgid "wrong PIN"
 msgstr "PIN errado"
 
-msgid "remote access is not available on this system"
-msgstr "o acesso remoto não está disponível neste sistema"
-
 msgid "set the grown-ups PIN first"
 msgstr "primeiro defina o PIN dos adultos"
+
+msgid "remote access is not available on this system"
+msgstr "o acesso remoto não está disponível neste sistema"
 
 msgid "the PIN must be 4 to 12 digits"
 msgstr "o PIN deve ter de 4 a 12 dígitos"
@@ -62,6 +63,12 @@ msgstr "o avatar deve ser um único emoji"
 
 msgid "older kid profiles are disabled on this system"
 msgstr "perfis de crianças maiores estão desativados neste sistema"
+
+msgid "the PIN must be 4 pictures"
+msgstr "o PIN precisa ter 4 figuras"
+
+msgid "the PIN must be 4 digits"
+msgstr "o PIN precisa ter 4 dígitos"
 
 msgid "this kid is set in the system configuration"
 msgstr "esta criança está definida na configuração do sistema"
@@ -96,6 +103,24 @@ msgstr ""
 "Ops, isso não funcionou.\n"
 "Peça ajuda a um adulto."
 
+msgid "Too many tries. Ask a grown-up, or wait a little and try again."
+msgstr ""
+"Tentativas demais. Peça ajuda a um adulto ou espere um pouco e tente de novo."
+
+msgid "That is not the PIN."
+msgstr "Esse não é o PIN."
+
+#, python-brace-format
+msgid "🔒 Grown-up PIN for {name}"
+msgstr "🔒 PIN de adulto para {name}"
+
+#, python-brace-format
+msgid "Hi, {name}! Type your PIN."
+msgstr "Oi, {name}! Digite seu PIN."
+
+msgid "Cancel"
+msgstr "Cancelar"
+
 #, python-brace-format
 msgid ""
 "{status}, {name}!\n"
@@ -113,19 +138,6 @@ msgid ""
 msgstr ""
 "🔒\n"
 "Só para adultos"
-
-msgid "PIN"
-msgstr "PIN"
-
-msgid "Cancel"
-msgstr "Cancelar"
-
-msgid "Too many tries. Ask a grown-up, or wait a little and try again."
-msgstr ""
-"Tentativas demais. Peça ajuda a um adulto ou espere um pouco e tente de novo."
-
-msgid "That is not the PIN."
-msgstr "Esse não é o PIN."
 
 msgid ""
 "👋 Welcome to Zoomies!\n"
@@ -177,6 +189,18 @@ msgstr "Pronto"
 msgid "Type the kid's name first."
 msgstr "Digite primeiro o nome da criança."
 
+msgid "only kids change their PIN here"
+msgstr "só crianças trocam o PIN aqui"
+
+msgid "only a grown-up can give you a PIN"
+msgstr "só um adulto pode dar um PIN para você"
+
+msgid "too many wrong PINs, ask a grown-up or wait a little"
+msgstr "PINs errados demais, peça ajuda a um adulto ou espere um pouco"
+
+msgid "that is not your PIN"
+msgstr "esse não é o seu PIN"
+
 #, python-brace-format
 msgid "Hi, {name}!"
 msgstr "Oi, {name}!"
@@ -191,6 +215,9 @@ msgstr ""
 msgid "Pick a game!"
 msgstr "Escolha um jogo!"
 
+msgid "My PIN"
+msgstr "Meu PIN"
+
 msgid "Switch player"
 msgstr "Trocar de jogador"
 
@@ -204,6 +231,9 @@ msgstr "{game} não abriu. Escolha outro!"
 #, python-brace-format
 msgid "Starting {game}…"
 msgstr "Abrindo {game}…"
+
+msgid "Your new PIN is saved!"
+msgstr "Seu PIN novo está salvo!"
 
 msgid "Almost time to stop. Pick something quick!"
 msgstr "Está quase na hora de parar. Escolha algo rápido!"
@@ -224,6 +254,18 @@ msgstr "Jogando, faltam {time}"
 #, python-brace-format
 msgid "{time} left"
 msgstr "Faltam {time}"
+
+msgid "🔑 No PIN"
+msgstr "🔑 Sem PIN"
+
+msgid "🔢 PIN"
+msgstr "🔢 PIN"
+
+msgid "🍎 Picture PIN"
+msgstr "🍎 PIN de figuras"
+
+msgid "🔑 PIN unknown"
+msgstr "🔑 PIN desconhecido"
 
 msgid "+15 min"
 msgstr "+15 min"
@@ -293,6 +335,9 @@ msgstr "Voltar para as crianças"
 msgid "Change PIN"
 msgstr "Trocar PIN"
 
+msgid "PIN"
+msgstr "PIN"
+
 msgid "Calm screen"
 msgstr "Tela calma"
 
@@ -349,6 +394,48 @@ msgstr "Os jogos salvos e arquivos de {avatar} {name} serão apagados."
 msgid "Remove {name}?"
 msgstr "Remover {name}?"
 
+#, python-brace-format
+msgid "{name} has a PIN of digits."
+msgstr "{name} tem um PIN de números."
+
+#, python-brace-format
+msgid "{name} has a PIN of pictures."
+msgstr "{name} tem um PIN de figuras."
+
+#, python-brace-format
+msgid "Zoomies cannot tell now whether {name} has a PIN."
+msgstr "O Zoomies não consegue saber agora se {name} tem PIN."
+
+#, python-brace-format
+msgid "{name} has no PIN: picking the avatar is enough."
+msgstr "{name} não tem PIN: basta escolher o avatar."
+
+msgid "Too many wrong tries: the PIN is locked for a while."
+msgstr "Tentativas erradas demais: o PIN está bloqueado por um tempo."
+
+msgid "A PIN of digits"
+msgstr "Um PIN de números"
+
+msgid "A PIN of pictures"
+msgstr "Um PIN de figuras"
+
+msgid "Unlock"
+msgstr "Desbloquear"
+
+msgid "No PIN"
+msgstr "Sem PIN"
+
+#, python-brace-format
+msgid "Pick 4 pictures for {name}, in the order to tap them."
+msgstr "Escolha 4 figuras para {name}, na ordem de tocar."
+
+#, python-brace-format
+msgid "Pick 4 digits for {name}."
+msgstr "Escolha 4 números para {name}."
+
+msgid "Once more, the same PIN."
+msgstr "Mais uma vez, o mesmo PIN."
+
 msgid "Current PIN"
 msgstr "PIN atual"
 
@@ -360,6 +447,20 @@ msgstr "os novos PINs são diferentes"
 
 msgid "🔑 Change the PIN"
 msgstr "🔑 Trocar o PIN"
+
+msgid "🔑 Your PIN now"
+msgstr "🔑 Seu PIN de agora"
+
+msgid "🔑 Your new PIN"
+msgstr "🔑 Seu PIN novo"
+
+msgid "🔑 The new PIN once more"
+msgstr "🔑 O PIN novo mais uma vez"
+
+msgid ""
+"🔑\n"
+"You have no PIN. A grown-up can give you one."
+msgstr "🔑\nVocê não tem PIN. Um adulto pode dar um para você."
 
 msgid "Write and study"
 msgstr "Escrever e estudar"

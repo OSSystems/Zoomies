@@ -9,8 +9,10 @@ description = "Kid-friendly kiosk shell for Zoomies"
 requires-python = ">=3.11"
 
 [project.scripts]
+zoomies-change-pin = "zoomies_shell.pin_change:main"
 zoomies-desktop-zip = "zoomies_shell.desktop_zip:main"
 zoomies-greeter = "zoomies_shell.greeter:main"
+zoomies-kid-pin = "zoomies_shell.kid_pin:main"
 zoomies-launcher = "zoomies_shell.launcher:main"
 zoomies-parent = "zoomies_shell.parent:main"
 zoomies-profile = "zoomies_shell.admin:main"

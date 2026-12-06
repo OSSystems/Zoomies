@@ -8,7 +8,9 @@
   libnotify,
   libwnck,
   libxcrypt,
+  linux-pam,
   networkmanager,
+  pamtester,
   python3Packages,
   wrapGAppsHook4,
   xfconf,
@@ -33,8 +35,12 @@ python3Packages.buildPythonApplication {
     python3Packages.xlib
   ];
   # The admin service checks the PIN against /etc/shadow with crypt().
+  # PAM runs the kid PIN check with no PATH, and that check asks PAM in
+  # turn about the grown-ups PIN.
   makeWrapperArgs = [
+    "--set-default ZOOMIES_FAILLOCK ${linux-pam}/bin/faillock"
     "--set-default ZOOMIES_LIBCRYPT ${libxcrypt}/lib/libcrypt.so.2"
+    "--set-default ZOOMIES_PAMTESTER ${lib.getExe pamtester}"
     "--suffix PATH : ${libnotify}/bin"
   ];
   meta = {

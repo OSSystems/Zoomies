@@ -256,6 +256,10 @@ button:focus {
   border-radius: 24px;
 }
 
+.pin-key.pin-picture {
+  font-size: 44px;
+}
+
 .parent-row {
   background: alpha(white, 0.85);
   border-radius: 28px;
@@ -313,6 +317,11 @@ button:focus {
   background: alpha(#1d3557, 0.1);
   border-radius: 999px;
   padding: 2px 12px;
+}
+
+button.tag {
+  min-height: 0;
+  box-shadow: none;
 }
 
 /* The grown-ups' pages. */

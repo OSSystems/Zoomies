@@ -55,12 +55,21 @@ class KidChip(Gtk.ToggleButton):
         self.mood.set_css_classes(["mood", mood])
 
 
+PIN_TAGS = {
+    None: _("🔑 No PIN"),
+    "digits": _("🔢 PIN"),
+    "pictures": _("🍎 Picture PIN"),
+    "unknown": _("🔑 PIN unknown"),
+}
+
+
 class KidCard(Gtk.Box):
-    def __init__(self, panel, kid, chip=None):
+    def __init__(self, panel, kid, chip=None, pin=None):
         super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=14)
         self.panel = panel
         self.kid = kid
         self.chip = chip or KidChip(kid)
+        self.pin = pin
         self.add_css_class("parent-row")
 
         header = Gtk.Box(spacing=20)
@@ -70,6 +79,12 @@ class KidCard(Gtk.Box):
         line.append(Gtk.Label(label=kid["name"], xalign=0, css_classes=["kid-name"]))
         emoji, title, _hint = ui.KidForm.KIND_LABELS[kid.get("kind", "little")]
         line.append(Gtk.Label(label=f"{emoji} {title}", valign=Gtk.Align.CENTER, css_classes=["tag"]))
+        # A PIN belongs to the computer, not the configuration, so every
+        # kid can have one. The tag opens its menu, as the header has no
+        # room left on small screens.
+        lock = Gtk.Button(label=PIN_TAGS.get(pin, PIN_TAGS[None]), valign=Gtk.Align.CENTER, css_classes=["tag"])
+        lock.connect("clicked", lambda *_args: panel.kid_pin_menu(kid, pin))
+        line.append(lock)
         names.append(line)
         self.played = Gtk.Label(xalign=0)
         names.append(self.played)
@@ -374,7 +389,12 @@ class Parent(Gtk.ApplicationWindow):
         self.chips.remove_all()
         while child := self.cards.get_first_child():
             self.cards.remove(child)
-        self.rows = [KidCard(self, kid) for kid in self.config["kids"]]
+        try:
+            pins = admin.request("kid-pins")["pins"]
+        except admin.Refused:
+            # Not "no PIN": that would hide a kid's PIN from the grown-up.
+            pins = {kid["user"]: "unknown" for kid in self.config["kids"]}
+        self.rows = [KidCard(self, kid, pin=pins.get(kid["user"])) for kid in self.config["kids"]]
         users = [row.kid["user"] for row in self.rows]
         if self.selected not in users:
             self.selected = users[0] if users else None
@@ -414,7 +434,7 @@ class Parent(Gtk.ApplicationWindow):
             if not rebuild:
                 row.refresh()
                 continue
-            fresh = KidCard(self, row.kid, row.chip)
+            fresh = KidCard(self, row.kid, row.chip, row.pin)
             self.rows[i] = fresh
             self.cards.add_child(fresh)
             self.cards.set_visible_child(fresh)
@@ -545,6 +565,86 @@ class Parent(Gtk.ApplicationWindow):
             _("Remove"),
             lambda: admin.request("remove-kid", user=kid["user"]),
         )
+
+    def kid_pin_menu(self, kid, kind):
+        try:
+            locked = admin.request("pin-locked", user=kid["user"])["locked"]
+        except admin.Refused as error:
+            self.show_error(error)
+            return
+        if kind == "digits":
+            text = _("{name} has a PIN of digits.")
+        elif kind == "pictures":
+            text = _("{name} has a PIN of pictures.")
+        elif kind == "unknown":
+            text = _("Zoomies cannot tell now whether {name} has a PIN.")
+        else:
+            text = _("{name} has no PIN: picking the avatar is enough.")
+        text = text.format(name=kid["name"])
+        if locked:
+            text += "\n" + _("Too many wrong tries: the PIN is locked for a while.")
+        title = Gtk.Label(
+            label=f"🔑\n{text}", wrap=True, justify=Gtk.Justification.CENTER, css_classes=["dialog-title"]
+        )
+        actions = [
+            (_("A PIN of digits"), "subtle", "🔢", lambda: self.set_kid_pin(kid, "digits")),
+            (_("A PIN of pictures"), "subtle", "🍎", lambda: self.set_kid_pin(kid, "pictures")),
+        ]
+        if locked:
+            actions.append((_("Unlock"), "yes", "🔓", lambda: self.kid_pin_request("unlock-kid", kid)))
+        if kind is not None:
+            actions.append((_("No PIN"), "no", "🗑️", lambda: self.kid_pin_request("clear-kid-pin", kid)))
+        self.menu(title, actions)
+
+    def kid_pin_request(self, action, kid):
+        try:
+            admin.request(action, user=kid["user"])
+        except admin.Refused as error:
+            self.show_error(error)
+            return
+        self.populate()
+
+    def set_kid_pin(self, kid, kind):
+        """Asks for the new PIN twice, on the pad the kid will use."""
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16)
+        title = Gtk.Label(wrap=True, justify=Gtk.Justification.CENTER, css_classes=["dialog-title"])
+        box.append(title)
+        if kind == "pictures":
+            ask = _("Pick 4 pictures for {name}, in the order to tap them.")
+        else:
+            ask = _("Pick 4 digits for {name}.")
+        ask = ask.format(name=kid["name"])
+        title.set_label(ask)
+        first = None
+
+        def submit(pin):
+            nonlocal first
+            if first is None:
+                first = pin
+                title.set_label(_("Once more, the same PIN."))
+                pad.say("")
+                return
+            same, first = pin == first, None
+            title.set_label(ask)
+            if not same:
+                pad.say(_("The two PINs are different. Try again."))
+                return
+            try:
+                admin.request("set-kid-pin", user=kid["user"], kind=kind, new=pin)
+            except admin.Refused as error:
+                pad.say(ui.reason(error))
+                return
+            self.overlay.close()
+            self.populate()
+
+        pad = ui.PinPad(submit, kind=kind)
+        box.append(pad)
+        cancel = ui.big_button(_("Cancel"), "no", "✖")
+        cancel.set_halign(Gtk.Align.CENTER)
+        cancel.connect("clicked", lambda *_args: self.overlay.close())
+        box.append(cancel)
+        self.overlay.show(box)
+        pad.grab_focus()
 
     def change_pin(self):
         fields = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-18 18:09-0300\n"
+"POT-Creation-Date: 2026-12-06 13:06-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -48,10 +48,10 @@ msgstr ""
 msgid "wrong PIN"
 msgstr ""
 
-msgid "remote access is not available on this system"
+msgid "set the grown-ups PIN first"
 msgstr ""
 
-msgid "set the grown-ups PIN first"
+msgid "remote access is not available on this system"
 msgstr ""
 
 msgid "the PIN must be 4 to 12 digits"
@@ -67,6 +67,12 @@ msgid "the avatar must be a single emoji"
 msgstr ""
 
 msgid "older kid profiles are disabled on this system"
+msgstr ""
+
+msgid "the PIN must be 4 pictures"
+msgstr ""
+
+msgid "the PIN must be 4 digits"
 msgstr ""
 
 msgid "this kid is set in the system configuration"
@@ -98,6 +104,23 @@ msgid ""
 "Ask a grown-up for help."
 msgstr ""
 
+msgid "Too many tries. Ask a grown-up, or wait a little and try again."
+msgstr ""
+
+msgid "That is not the PIN."
+msgstr ""
+
+#, python-brace-format
+msgid "🔒 Grown-up PIN for {name}"
+msgstr ""
+
+#, python-brace-format
+msgid "Hi, {name}! Type your PIN."
+msgstr ""
+
+msgid "Cancel"
+msgstr ""
+
 #, python-brace-format
 msgid ""
 "{status}, {name}!\n"
@@ -110,18 +133,6 @@ msgstr ""
 msgid ""
 "🔒\n"
 "Grown-ups only"
-msgstr ""
-
-msgid "PIN"
-msgstr ""
-
-msgid "Cancel"
-msgstr ""
-
-msgid "Too many tries. Ask a grown-up, or wait a little and try again."
-msgstr ""
-
-msgid "That is not the PIN."
 msgstr ""
 
 msgid ""
@@ -170,6 +181,18 @@ msgstr ""
 msgid "Type the kid's name first."
 msgstr ""
 
+msgid "only kids change their PIN here"
+msgstr ""
+
+msgid "only a grown-up can give you a PIN"
+msgstr ""
+
+msgid "too many wrong PINs, ask a grown-up or wait a little"
+msgstr ""
+
+msgid "that is not your PIN"
+msgstr ""
+
 #, python-brace-format
 msgid "Hi, {name}!"
 msgstr ""
@@ -180,6 +203,9 @@ msgid ""
 msgstr ""
 
 msgid "Pick a game!"
+msgstr ""
+
+msgid "My PIN"
 msgstr ""
 
 msgid "Switch player"
@@ -194,6 +220,9 @@ msgstr ""
 
 #, python-brace-format
 msgid "Starting {game}…"
+msgstr ""
+
+msgid "Your new PIN is saved!"
 msgstr ""
 
 msgid "Almost time to stop. Pick something quick!"
@@ -214,6 +243,18 @@ msgstr ""
 
 #, python-brace-format
 msgid "{time} left"
+msgstr ""
+
+msgid "🔑 No PIN"
+msgstr ""
+
+msgid "🔢 PIN"
+msgstr ""
+
+msgid "🍎 Picture PIN"
+msgstr ""
+
+msgid "🔑 PIN unknown"
 msgstr ""
 
 msgid "+15 min"
@@ -284,6 +325,9 @@ msgstr ""
 msgid "Change PIN"
 msgstr ""
 
+msgid "PIN"
+msgstr ""
+
 msgid "Calm screen"
 msgstr ""
 
@@ -340,6 +384,48 @@ msgstr ""
 msgid "Remove {name}?"
 msgstr ""
 
+#, python-brace-format
+msgid "{name} has a PIN of digits."
+msgstr ""
+
+#, python-brace-format
+msgid "{name} has a PIN of pictures."
+msgstr ""
+
+#, python-brace-format
+msgid "Zoomies cannot tell now whether {name} has a PIN."
+msgstr ""
+
+#, python-brace-format
+msgid "{name} has no PIN: picking the avatar is enough."
+msgstr ""
+
+msgid "Too many wrong tries: the PIN is locked for a while."
+msgstr ""
+
+msgid "A PIN of digits"
+msgstr ""
+
+msgid "A PIN of pictures"
+msgstr ""
+
+msgid "Unlock"
+msgstr ""
+
+msgid "No PIN"
+msgstr ""
+
+#, python-brace-format
+msgid "Pick 4 pictures for {name}, in the order to tap them."
+msgstr ""
+
+#, python-brace-format
+msgid "Pick 4 digits for {name}."
+msgstr ""
+
+msgid "Once more, the same PIN."
+msgstr ""
+
 msgid "Current PIN"
 msgstr ""
 
@@ -350,6 +436,20 @@ msgid "the new PINs are different"
 msgstr ""
 
 msgid "🔑 Change the PIN"
+msgstr ""
+
+msgid "🔑 Your PIN now"
+msgstr ""
+
+msgid "🔑 Your new PIN"
+msgstr ""
+
+msgid "🔑 The new PIN once more"
+msgstr ""
+
+msgid ""
+"🔑\n"
+"You have no PIN. A grown-up can give you one."
 msgstr ""
 
 msgid "Write and study"

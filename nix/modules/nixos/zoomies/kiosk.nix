@@ -134,10 +134,11 @@ in
     security = {
       pam.services =
         let
-          # The PIN is short, so wrong guesses lock the grown-up account
-          # for a while, and the count survives reboots and greeter
-          # restarts. Kids never get here: they are let in earlier.
+          # PINs are short, so wrong guesses lock the account, the
+          # grown-up's or a kid's, for a while, and the count survives
+          # reboots and greeter restarts.
           faillock = "${pam}/pam_faillock.so";
+          kidPin = "${cfg.package}/bin/zoomies-kid-pin";
           options = [
             "deny=5"
             "unlock_time=600"
@@ -167,29 +168,73 @@ in
           };
         in
         {
-          # Kids have no password: picking the avatar is the login.
           greetd.rules = lib.mkMerge [
             lockout
             {
-              auth = lib.listToAttrs (
-                lib.imap0 (index: group: {
-                  name = group;
-                  value = {
-                    args = [
-                      "quiet"
-                      "user"
-                      "ingroup"
-                      group
-                    ];
-                    control = "sufficient";
-                    modulePath = "${pam}/pam_succeed_if.so";
-                    # Ahead of every module that would prompt for a
-                    # password, such as the early pam_unix that GNOME
-                    # Keyring adds.
-                    order = 10000 + index;
-                  };
-                }) kidGroups
-              );
+              # Kids have no password: picking the avatar is the login,
+              # unless a grown-up gave the kid a PIN. Then the kid's PIN or
+              # the grown-ups PIN opens the account, and wrong ones count
+              # towards the kid's own lock. The rules run in this order,
+              # after faillock's preauth and ahead of every module that
+              # would prompt for a password, such as the early pam_unix
+              # that GNOME Keyring adds; the jumps count rules.
+              # greetd sets up the greeter's credentials without signing
+              # it in first, so these rules then run with every module
+              # answering PAM_IGNORE, or success for faillock. A jump on
+              # PAM_IGNORE would make that the stack's answer and keep the
+              # greeter from starting, so none jumps on it.
+              auth = {
+                zoomies-kid = {
+                  args = [
+                    "quiet"
+                    "user"
+                    "ingroup"
+                    "zoomies-kids"
+                  ];
+                  control = "[success=1 ignore=ignore default=ignore]";
+                  modulePath = "${pam}/pam_succeed_if.so";
+                  order = 10020;
+                };
+                zoomies-kid-pin = {
+                  args = [
+                    "quiet"
+                    "expose_authtok"
+                    kidPin
+                    "check"
+                  ];
+                  control = "[success=done ignore=ignore default=ignore]";
+                  modulePath = "${pam}/pam_exec.so";
+                  order = 10023;
+                };
+                zoomies-kid-pin-authfail = {
+                  args = [ "authfail" ] ++ options;
+                  control = "[success=ok default=die]";
+                  modulePath = faillock;
+                  order = 10024;
+                };
+                zoomies-kid-without-pin = {
+                  args = [
+                    "quiet"
+                    kidPin
+                    "open"
+                  ];
+                  control = "sufficient";
+                  modulePath = "${pam}/pam_exec.so";
+                  order = 10022;
+                };
+                # Not a kid: on to the grown-ups' rules.
+                zoomies-older-kid = {
+                  args = [
+                    "quiet"
+                    "user"
+                    "ingroup"
+                    "zoomies-older"
+                  ];
+                  control = "[success=ok ignore=ignore default=3]";
+                  modulePath = "${pam}/pam_succeed_if.so";
+                  order = 10021;
+                };
+              };
             }
           ];
           # Older kids can reach a text console from their desktop.
@@ -198,6 +243,27 @@ in
           sshd.rules = lib.mkIf cfg.remoteAccess.enable lockout;
           # Kids could otherwise guess the PIN with su; grown-ups use sudo.
           su.requireWheel = true;
+          zoomies-grown-up-pin.text = ''
+            auth requisite ${pam}/pam_rootok.so
+            auth required ${faillock} preauth ${lib.concatStringsSep " " options}
+            auth [success=1 default=bad] ${pam}/pam_unix.so
+            auth [default=die] ${faillock} authfail ${lib.concatStringsSep " " options}
+            auth sufficient ${faillock} authsucc ${lib.concatStringsSep " " options}
+            auth required ${pam}/pam_deny.so
+          '';
+          # The grown-ups PIN typed on a kid's PIN pad: the check there asks
+          # this, so wrong tries count towards the grown-ups lock too. Only
+          # root may ask.
+          # A kid's PIN, asked before the kid changes it, so wrong ones
+          # count towards the kid's lock. Only root may ask.
+          zoomies-kid-pin.text = ''
+            auth requisite ${pam}/pam_rootok.so
+            auth required ${faillock} preauth ${lib.concatStringsSep " " options}
+            auth [success=1 default=bad] ${pam}/pam_exec.so quiet expose_authtok ${kidPin} own
+            auth [default=die] ${faillock} authfail ${lib.concatStringsSep " " options}
+            auth sufficient ${faillock} authsucc ${lib.concatStringsSep " " options}
+            auth required ${pam}/pam_deny.so
+          '';
           # greetd fails a locked account just like a wrong PIN, apart from
           # a note in the system's language, so the admin service asks this
           # for the greeter. It reads the count without adding to it, and
