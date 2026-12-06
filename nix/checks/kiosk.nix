@@ -513,6 +513,26 @@ pkgs.testers.runNixOSTest {
         machine.succeed(as_parent("zoomies-profile kid-pin lia off"))
         machine.succeed("greetd-try lia")
 
+    with subtest("the profile screen asks a kid with a PIN for it"):
+        machine.succeed(kid_pin("lia", "pictures", "9137"))
+        restart_greeter()
+        # Tiles: ana, ben, lia.
+        for _ in range(2):
+            machine.send_key("right")
+            machine.sleep(1)
+        machine.send_key("ret")
+        machine.sleep(2)
+        machine.screenshot("kid-pin-pictures")
+        # Keys type the place of each picture.
+        machine.send_chars("1111\n")
+        machine.wait_for_text("not the PIN", timeout=60)
+        machine.sleep(3)
+        machine.fail("pgrep -u lia cage")
+        machine.send_chars("9137\n")
+        wait_for_ready("zoomies-launcher", "lia")
+        log_out("lia")
+        machine.succeed(as_parent("zoomies-profile kid-pin lia off"))
+
     with subtest("an older kid gets the desktop"):
         restart_greeter()
         # Tiles: ana, ben, lia, then the kids added above.

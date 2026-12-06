@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 10:51-0300\n"
+"POT-Creation-Date: 2026-12-06 10:56-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -104,6 +104,23 @@ msgid ""
 "Ask a grown-up for help."
 msgstr ""
 
+msgid "Too many tries. Ask a grown-up, or wait a little and try again."
+msgstr ""
+
+msgid "That is not the PIN."
+msgstr ""
+
+#, python-brace-format
+msgid "🔒 Grown-up PIN for {name}"
+msgstr ""
+
+#, python-brace-format
+msgid "Hi, {name}! Type your PIN."
+msgstr ""
+
+msgid "Cancel"
+msgstr ""
+
 #, python-brace-format
 msgid ""
 "{status}, {name}!\n"
@@ -116,15 +133,6 @@ msgstr ""
 msgid ""
 "🔒\n"
 "Grown-ups only"
-msgstr ""
-
-msgid "Cancel"
-msgstr ""
-
-msgid "Too many tries. Ask a grown-up, or wait a little and try again."
-msgstr ""
-
-msgid "That is not the PIN."
 msgstr ""
 
 msgid ""

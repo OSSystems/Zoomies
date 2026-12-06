@@ -7,7 +7,7 @@ import sys
 
 import gi
 
-from . import art, state
+from . import art, kid_pin, state
 from .i18n import N_, _
 
 gi.require_version("Gdk", "4.0")
@@ -719,11 +719,12 @@ def message_label():
 class PinPad(Gtk.Box):
     """A PIN entry with big keys under it, for screens without a keyboard.
 
-    on_submit gets the typed PIN; the entry is empty again by then, so a
-    PIN never stays on the screen.
+    The keys are digits, or for a kid's picture PIN the pictures, which
+    type their place on the grid. on_submit gets the typed PIN; the entry
+    is empty again by then, so a PIN never stays on the screen.
     """
 
-    def __init__(self, on_submit, placeholder=None):
+    def __init__(self, on_submit, placeholder=None, kind="digits"):
         super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=16)
         self.on_submit = on_submit
         self.entry = pin_entry(placeholder or _("PIN"))
@@ -732,18 +733,34 @@ class PinPad(Gtk.Box):
         self.message = message_label()
         self.append(self.message)
         self.keys = Gtk.Grid(row_spacing=10, column_spacing=10, halign=Gtk.Align.CENTER)
-        for index, key in enumerate("123456789⌫0✔"):
-            button = Gtk.Button(label=key)
+        self.append(self.keys)
+        self.set_kind(kind)
+
+    def set_kind(self, kind):
+        self.entry.set_text("")
+        while child := self.keys.get_first_child():
+            self.keys.remove(child)
+        if kind == "pictures":
+            keys = [(picture, str(place)) for place, picture in enumerate(kid_pin.PICTURES, 1)]
+            keys += [("⌫", None), (None, None), ("✔", None)]
+        else:
+            keys = [(digit, digit) for digit in "123456789"]
+            keys += [("⌫", None), ("0", "0"), ("✔", None)]
+        for index, (label, value) in enumerate(keys):
+            if label is None:
+                continue
+            button = Gtk.Button(label=label)
             button.add_css_class("pin-key")
-            if key == "⌫":
+            if label == "⌫":
                 button.connect("clicked", lambda *_args: self.entry.set_text(self.entry.get_text()[:-1]))
-            elif key == "✔":
+            elif label == "✔":
                 button.add_css_class("yes")
                 button.connect("clicked", lambda *_args: self.submit())
             else:
-                button.connect("clicked", lambda _b, k=key: self.type(k))
+                if kind == "pictures":
+                    button.add_css_class("pin-picture")
+                button.connect("clicked", lambda _b, v=value: self.type(v))
             self.keys.attach(button, index % 3, index // 3, 1, 1)
-        self.append(self.keys)
 
     def type(self, key):
         self.entry.set_text(self.entry.get_text() + key)

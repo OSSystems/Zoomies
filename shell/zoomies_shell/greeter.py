@@ -1,8 +1,10 @@
 """Profile picker: the greetd greeter for Zoomies.
 
 Kids pick their avatar and go straight in (PAM lets the kids group through
-without a password). The parent tile needs a long press, then the parent
-account's password typed on a PIN pad, so the PIN is never part of the image.
+without a password), unless a grown-up gave them a PIN; then they type it
+on a pad of digits or pictures. The parent tile needs a long press, then
+the parent account's password typed on a PIN pad, so the PIN is never part
+of the image.
 """
 
 import json
@@ -11,7 +13,7 @@ import socket
 import struct
 import sys
 
-from . import admin, state, ui, wifi_page
+from . import admin, kid_pin, state, ui, wifi_page
 from .i18n import _
 from .ui import GLib, Gtk
 
@@ -193,10 +195,11 @@ class Greeter(Gtk.ApplicationWindow):
             print(f"setup check failed: {error}", file=sys.stderr)
             return None
 
-    def pin_locked(self):
-        """Whether PAM locked the grown-ups out after too many wrong PINs."""
+    def pin_locked(self, user=None):
+        """Whether PAM locked the grown-ups, or the kid, out after too many
+        wrong PINs."""
         try:
-            return bool(admin.request("pin-locked").get("locked"))
+            return bool(admin.request("pin-locked", user=user).get("locked"))
         except admin.Refused as error:
             print(f"lock check failed: {error}", file=sys.stderr)
             return False
@@ -253,14 +256,53 @@ class Greeter(Gtk.ApplicationWindow):
         if status and not status["allowed"]:
             self.send_outside(kid, status)
             return
+        try:
+            kind = self.kid_pin(kid["user"])
+        except admin.Refused as error:
+            # Trying without a PIN would cost a kid who has one a try, and
+            # a PIN file that cannot be read keeps every kid out anyway.
+            print(f"kid PIN check failed: {error}", file=sys.stderr)
+            self.say("🙈", _("Oops, that did not work.\nAsk a grown-up for help."))
+            return
+        if kind is not None:
+            self.ask_kid_pin(kid, kind)
+            return
+        error = self.start(kid)
+        if error == "auth":
+            # A grown-up gave the kid a PIN right after the service
+            # answered, and PAM asked for it.
+            try:
+                kind = self.kid_pin(kid["user"])
+            except admin.Refused:
+                kind = None
+            self.ask_kid_pin(kid, kind or "digits")
+        elif error is not None and self.allowed(kid):
+            self.say("🙈", _("Oops, that did not work.\nAsk a grown-up for help."))
+
+    def kid_pin(self, user):
+        """The kind of PIN the kid has, or None; Refused when the admin
+        service cannot tell."""
+        try:
+            return admin.request("kid-pins")["pins"].get(user)
+        except KeyError as error:
+            raise admin.Refused(f"no PINs in the answer: {error}") from error
+
+    def start(self, kid, secret=None):
+        """Start the kid's session: None once it starts, or greetd's reason."""
         ui.play("service-login")
         if kid.get("kind") == "older":
-            error = self.greetd.login(kid["user"], self.config["olderSession"], session_type="x11")
+            error = self.greetd.login(
+                kid["user"], self.config["olderSession"], secret, session_type="x11"
+            )
         else:
-            error = self.greetd.login(kid["user"], self.config["kidSession"])
+            error = self.greetd.login(kid["user"], self.config["kidSession"], secret)
         if error is None:
             self.overlay.fade_to_sky(self.get_application().quit)
-            return
+        return error
+
+    def allowed(self, kid):
+        """After a refused login, whether screen time lets the kid play; if
+        not, the kid is told so."""
         # PAM may know better than the last status the timekeeper wrote,
         # for example right as the allowed hours end.
         try:
@@ -268,11 +310,61 @@ class Greeter(Gtk.ApplicationWindow):
         except ValueError:
             # Rules that cannot be read keep everyone resting.
             status = {"allowed": False, "reason": "broken", "opensIn": None, "opensAt": None}
-        if not status["allowed"]:
-            self.send_outside(kid, status)
-            self.refresh()
-        else:
-            self.say("🙈", _("Oops, that did not work.\nAsk a grown-up for help."))
+        if status["allowed"]:
+            return True
+        self.send_outside(kid, status)
+        self.refresh()
+        return False
+
+    def ask_kid_pin(self, kid, kind):
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16)
+        # Beside the title, not above it: the pad of pictures must fit on
+        # screens 800 pixels high.
+        heading = Gtk.Box(spacing=16, halign=Gtk.Align.CENTER)
+        heading.append(ui.avatar(kid, "small"))
+        title = Gtk.Label(css_classes=["dialog-title"])
+        heading.append(title)
+        box.append(heading)
+        grown_up = False
+
+        def submit(pin):
+            error = self.start(kid, kid_pin.GROWN_UP + pin if grown_up else pin)
+            if error is None or not self.allowed(kid):
+                return
+            # greetd answers a locked account like a wrong PIN.
+            if self.pin_locked(kid["user"]) or (grown_up and self.pin_locked()):
+                pad.say(_("Too many tries. Ask a grown-up, or wait a little and try again."))
+            else:
+                pad.say(_("That is not the PIN."))
+
+        def show():
+            if grown_up:
+                title.set_label(_("🔒 Grown-up PIN for {name}").format(name=kid["name"]))
+            else:
+                title.set_label(_("Hi, {name}! Type your PIN.").format(name=kid["name"]))
+            pad.set_kind("digits" if grown_up else kind)
+            pad.say("")
+            pad.grab_focus()
+
+        def switch(*_):
+            nonlocal grown_up
+            grown_up = not grown_up
+            show()
+
+        pad = ui.PinPad(submit, kind=kind)
+        box.append(pad)
+        row = Gtk.Box(spacing=16, halign=Gtk.Align.CENTER)
+        cancel = ui.big_button(_("Cancel"), "no", "✖")
+        cancel.connect("clicked", lambda *_args: self.overlay.close())
+        row.append(cancel)
+        # Grown-ups can open a kid's account with their own PIN.
+        parent = ui.big_button(None, "subtle", "🔒")
+        parent.set_tooltip_text(_("Grown-ups"))
+        parent.connect("clicked", switch)
+        row.append(parent)
+        box.append(row)
+        self.overlay.show(box)
+        show()
 
     def send_outside(self, kid, status):
         text = _("{status}, {name}!\nZip says: go run around outside!").format(

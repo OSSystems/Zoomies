@@ -256,6 +256,10 @@ button:focus {
   border-radius: 24px;
 }
 
+.pin-key.pin-picture {
+  font-size: 44px;
+}
+
 .parent-row {
   background: alpha(white, 0.85);
   border-radius: 28px;

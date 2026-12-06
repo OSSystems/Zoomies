@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: zoomies\n"
 "Report-Msgid-Bugs-To: https://github.com/OSSystems/zoomies/issues\n"
-"POT-Creation-Date: 2026-12-06 10:51-0300\n"
+"POT-Creation-Date: 2026-12-06 10:56-0300\n"
 "PO-Revision-Date: 2026-11-15 00:00-0300\n"
 "Last-Translator: Zoomies\n"
 "Language-Team: Spanish\n"
@@ -103,6 +103,25 @@ msgstr ""
 "Uy, eso no funcionó.\n"
 "Pide ayuda a un adulto."
 
+msgid "Too many tries. Ask a grown-up, or wait a little and try again."
+msgstr ""
+"Demasiados intentos. Pide ayuda a un adulto o espera un poco y vuelve a "
+"intentarlo."
+
+msgid "That is not the PIN."
+msgstr "Ese no es el PIN."
+
+#, python-brace-format
+msgid "🔒 Grown-up PIN for {name}"
+msgstr "🔒 PIN de adulto para {name}"
+
+#, python-brace-format
+msgid "Hi, {name}! Type your PIN."
+msgstr "¡Hola, {name}! Escribe tu PIN."
+
+msgid "Cancel"
+msgstr "Cancelar"
+
 #, python-brace-format
 msgid ""
 "{status}, {name}!\n"
@@ -120,17 +139,6 @@ msgid ""
 msgstr ""
 "🔒\n"
 "Solo para adultos"
-
-msgid "Cancel"
-msgstr "Cancelar"
-
-msgid "Too many tries. Ask a grown-up, or wait a little and try again."
-msgstr ""
-"Demasiados intentos. Pide ayuda a un adulto o espera un poco y vuelve a "
-"intentarlo."
-
-msgid "That is not the PIN."
-msgstr "Ese no es el PIN."
 
 msgid ""
 "👋 Welcome to Zoomies!\n"
