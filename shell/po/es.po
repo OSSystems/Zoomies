@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: zoomies\n"
 "Report-Msgid-Bugs-To: https://github.com/OSSystems/zoomies/issues\n"
-"POT-Creation-Date: 2026-12-06 10:56-0300\n"
+"POT-Creation-Date: 2026-12-06 13:06-0300\n"
 "PO-Revision-Date: 2026-11-15 00:00-0300\n"
 "Last-Translator: Zoomies\n"
 "Language-Team: Spanish\n"
@@ -238,6 +238,18 @@ msgstr "Jugando, quedan {time}"
 msgid "{time} left"
 msgstr "Quedan {time}"
 
+msgid "🔑 No PIN"
+msgstr "🔑 Sin PIN"
+
+msgid "🔢 PIN"
+msgstr "🔢 PIN"
+
+msgid "🍎 Picture PIN"
+msgstr "🍎 PIN de dibujos"
+
+msgid "🔑 PIN unknown"
+msgstr "🔑 PIN desconocido"
+
 msgid "+15 min"
 msgstr "+15 min"
 
@@ -364,6 +376,48 @@ msgstr "Se borrarán las partidas guardadas y los archivos de {avatar} {name}."
 #, python-brace-format
 msgid "Remove {name}?"
 msgstr "¿Quitar a {name}?"
+
+#, python-brace-format
+msgid "{name} has a PIN of digits."
+msgstr "{name} tiene un PIN de números."
+
+#, python-brace-format
+msgid "{name} has a PIN of pictures."
+msgstr "{name} tiene un PIN de dibujos."
+
+#, python-brace-format
+msgid "Zoomies cannot tell now whether {name} has a PIN."
+msgstr "Zoomies no puede saber ahora si {name} tiene PIN."
+
+#, python-brace-format
+msgid "{name} has no PIN: picking the avatar is enough."
+msgstr "{name} no tiene PIN: basta con elegir el avatar."
+
+msgid "Too many wrong tries: the PIN is locked for a while."
+msgstr "Demasiados intentos fallidos: el PIN está bloqueado por un rato."
+
+msgid "A PIN of digits"
+msgstr "Un PIN de números"
+
+msgid "A PIN of pictures"
+msgstr "Un PIN de dibujos"
+
+msgid "Unlock"
+msgstr "Desbloquear"
+
+msgid "No PIN"
+msgstr "Sin PIN"
+
+#, python-brace-format
+msgid "Pick 4 pictures for {name}, in the order to tap them."
+msgstr "Elige 4 dibujos para {name}, en el orden en que los tocará."
+
+#, python-brace-format
+msgid "Pick 4 digits for {name}."
+msgstr "Elige 4 números para {name}."
+
+msgid "Once more, the same PIN."
+msgstr "Otra vez, el mismo PIN."
 
 msgid "Current PIN"
 msgstr "PIN actual"

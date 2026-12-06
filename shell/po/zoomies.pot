@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 10:56-0300\n"
+"POT-Creation-Date: 2026-12-06 13:06-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -227,6 +227,18 @@ msgstr ""
 msgid "{time} left"
 msgstr ""
 
+msgid "🔑 No PIN"
+msgstr ""
+
+msgid "🔢 PIN"
+msgstr ""
+
+msgid "🍎 Picture PIN"
+msgstr ""
+
+msgid "🔑 PIN unknown"
+msgstr ""
+
 msgid "+15 min"
 msgstr ""
 
@@ -352,6 +364,48 @@ msgstr ""
 
 #, python-brace-format
 msgid "Remove {name}?"
+msgstr ""
+
+#, python-brace-format
+msgid "{name} has a PIN of digits."
+msgstr ""
+
+#, python-brace-format
+msgid "{name} has a PIN of pictures."
+msgstr ""
+
+#, python-brace-format
+msgid "Zoomies cannot tell now whether {name} has a PIN."
+msgstr ""
+
+#, python-brace-format
+msgid "{name} has no PIN: picking the avatar is enough."
+msgstr ""
+
+msgid "Too many wrong tries: the PIN is locked for a while."
+msgstr ""
+
+msgid "A PIN of digits"
+msgstr ""
+
+msgid "A PIN of pictures"
+msgstr ""
+
+msgid "Unlock"
+msgstr ""
+
+msgid "No PIN"
+msgstr ""
+
+#, python-brace-format
+msgid "Pick 4 pictures for {name}, in the order to tap them."
+msgstr ""
+
+#, python-brace-format
+msgid "Pick 4 digits for {name}."
+msgstr ""
+
+msgid "Once more, the same PIN."
 msgstr ""
 
 msgid "Current PIN"

@@ -319,6 +319,11 @@ button:focus {
   padding: 2px 12px;
 }
 
+button.tag {
+  min-height: 0;
+  box-shadow: none;
+}
+
 /* The grown-ups' pages. */
 
 .tab {

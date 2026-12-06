@@ -796,9 +796,9 @@ pkgs.testers.runNixOSTest {
             fresh.send_key("shift-tab")
         fresh.send_key("spc")
         fresh.wait_for_text("Max a day", timeout=60)
-        # Past Network, System, Kim's chip, Add a kid, +15 min, Stop, Edit,
-        # Remove and the Week tab.
-        for _ in range(10):
+        # Past Network, System, Kim's chip, Add a kid, PIN, +15 min, Stop,
+        # Edit, Remove and the Week tab.
+        for _ in range(11):
             fresh.send_key("tab")
         fresh.send_key("spc")
         fresh.wait_for_text("Online during play time", timeout=30)
@@ -807,6 +807,33 @@ pkgs.testers.runNixOSTest {
         fresh.send_key("spc")
         fresh.wait_for_text("No play", timeout=30)
         fresh.screenshot("parent-special-days")
+        # Back past the Internet and Week tabs, Remove, Edit, Stop and
+        # +15 min.
+        for _ in range(7):
+            fresh.send_key("shift-tab")
+        fresh.send_key("spc")
+        fresh.wait_for_text("has no PIN", timeout=30)
+        fresh.screenshot("parent-kid-pin-menu")
+        # Past a PIN of digits.
+        fresh.send_key("tab")
+        fresh.send_key("spc")
+        fresh.sleep(2)
+        fresh.send_chars("9137\n")
+        fresh.sleep(1)
+        fresh.screenshot("parent-kid-pin-pictures")
+        fresh.send_chars("9137\n")
+        fresh.wait_until_succeeds(
+            "zoomies-profile kid-pin kim | grep -q '\"kind\": \"pictures\"'", timeout=30
+        )
+        # Kim's week above may keep Kim resting now, which PAM also
+        # refuses; only the PIN is under test here.
+        fresh.succeed("cp /var/lib/zoomies/policy.json /tmp/policy.json")
+        fresh.succeed("echo '{}' > /var/lib/zoomies/policy.json")
+        fresh.fail("greetd-try kim")
+        fresh.succeed("greetd-try kim 9137")
+        fresh.succeed("runuser -u parent -- zoomies-profile kid-pin kim off")
+        fresh.succeed("greetd-try kim")
+        fresh.succeed("cp /tmp/policy.json /var/lib/zoomies/policy.json")
         log_out("parent", fresh)
 
     with subtest("remote access lets in only the grown-up, from the home network"):
@@ -925,9 +952,9 @@ pkgs.testers.runNixOSTest {
         wait_for_ready("zoomies-parent", "parent", fresh)
         fresh.wait_for_text("Max a day", timeout=60)
         # From the Kids tab: Network, System, Kim's chip, Add a kid, then
-        # Kim's +15 min, Stop, Edit, Remove and the three tabs of the card
-        # come before the week's template button.
-        for _ in range(12):
+        # Kim's PIN, +15 min, Stop, Edit, Remove and the three tabs of the
+        # card come before the week's template button.
+        for _ in range(13):
             fresh.send_key("tab")
         fresh.send_key("spc")
         fresh.wait_for_text("week for Kim", timeout=60)
