@@ -714,3 +714,49 @@ def pin_entry(placeholder):
 
 def message_label():
     return Gtk.Label(wrap=True, justify=Gtk.Justification.CENTER, css_classes=["pin-message"])
+
+
+class PinPad(Gtk.Box):
+    """A PIN entry with big keys under it, for screens without a keyboard.
+
+    on_submit gets the typed PIN; the entry is empty again by then, so a
+    PIN never stays on the screen.
+    """
+
+    def __init__(self, on_submit, placeholder=None):
+        super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=16)
+        self.on_submit = on_submit
+        self.entry = pin_entry(placeholder or _("PIN"))
+        self.entry.connect("activate", lambda *_args: self.submit())
+        self.append(self.entry)
+        self.message = message_label()
+        self.append(self.message)
+        self.keys = Gtk.Grid(row_spacing=10, column_spacing=10, halign=Gtk.Align.CENTER)
+        for index, key in enumerate("123456789⌫0✔"):
+            button = Gtk.Button(label=key)
+            button.add_css_class("pin-key")
+            if key == "⌫":
+                button.connect("clicked", lambda *_args: self.entry.set_text(self.entry.get_text()[:-1]))
+            elif key == "✔":
+                button.add_css_class("yes")
+                button.connect("clicked", lambda *_args: self.submit())
+            else:
+                button.connect("clicked", lambda _b, k=key: self.type(k))
+            self.keys.attach(button, index % 3, index // 3, 1, 1)
+        self.append(self.keys)
+
+    def type(self, key):
+        self.entry.set_text(self.entry.get_text() + key)
+
+    def submit(self):
+        text = self.entry.get_text()
+        if not text:
+            return
+        self.entry.set_text("")
+        self.on_submit(text)
+
+    def say(self, text):
+        self.message.set_label(text)
+
+    def grab_focus(self):
+        return self.entry.grab_focus()

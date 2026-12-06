@@ -317,50 +317,26 @@ class Greeter(Gtk.ApplicationWindow):
                 css_classes=["dialog-title"],
             )
         )
-        entry = ui.pin_entry(_("PIN"))
-        box.append(entry)
-        message = ui.message_label()
-        box.append(message)
-
-        pad = Gtk.Grid(row_spacing=10, column_spacing=10, halign=Gtk.Align.CENTER)
-        for index, key in enumerate("123456789⌫0✔"):
-            button = Gtk.Button(label=key)
-            button.add_css_class("pin-key")
-            if key == "⌫":
-                button.connect("clicked", lambda *_args: entry.set_text(entry.get_text()[:-1]))
-            elif key == "✔":
-                button.add_css_class("yes")
-                button.connect("clicked", lambda *_args: submit())
-            else:
-                button.connect("clicked", lambda _b, k=key: entry.set_text(entry.get_text() + k))
-            pad.attach(button, index % 3, index // 3, 1, 1)
-        box.append(pad)
         cancel = ui.big_button(_("Cancel"), "no", "✖")
         cancel.set_halign(Gtk.Align.CENTER)
         cancel.connect("clicked", lambda *_args: self.overlay.close())
-        box.append(cancel)
 
-        def submit():
-            if not entry.get_text():
-                return
-            error = self.greetd.login(
-                parent["user"], self.config["parentSession"], secret=entry.get_text()
-            )
-            entry.set_text("")
+        def submit(pin):
+            error = self.greetd.login(parent["user"], self.config["parentSession"], secret=pin)
             if error is None:
                 self.overlay.fade_to_sky(self.get_application().quit)
                 return
             # greetd answers a locked account like a wrong PIN.
             if self.pin_locked():
-                message.set_label(
-                    _("Too many tries. Ask a grown-up, or wait a little and try again.")
-                )
+                pad.say(_("Too many tries. Ask a grown-up, or wait a little and try again."))
             else:
-                message.set_label(_("That is not the PIN."))
+                pad.say(_("That is not the PIN."))
 
-        entry.connect("activate", lambda *_args: submit())
+        pad = ui.PinPad(submit)
+        box.append(pad)
+        box.append(cancel)
         self.overlay.show(box)
-        entry.grab_focus()
+        pad.grab_focus()
 
 
 class Setup:

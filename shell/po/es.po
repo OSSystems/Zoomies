@@ -3,6 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: zoomies\n"
 "Report-Msgid-Bugs-To: https://github.com/OSSystems/zoomies/issues\n"
+"POT-Creation-Date: 2026-12-06 10:49-0300\n"
 "PO-Revision-Date: 2026-11-15 00:00-0300\n"
 "Last-Translator: Zoomies\n"
 "Language-Team: Spanish\n"
@@ -113,9 +114,6 @@ msgid ""
 msgstr ""
 "🔒\n"
 "Solo para adultos"
-
-msgid "PIN"
-msgstr "PIN"
 
 msgid "Cancel"
 msgstr "Cancelar"
@@ -293,6 +291,9 @@ msgstr "Volver a los niños"
 
 msgid "Change PIN"
 msgstr "Cambiar PIN"
+
+msgid "PIN"
+msgstr "PIN"
 
 msgid "Calm screen"
 msgstr "Pantalla tranquila"
