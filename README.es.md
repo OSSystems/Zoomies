@@ -18,6 +18,9 @@ suscripciones. Basta con un PC antiguo o una Raspberry Pi.
 Te presentamos a **Zip**, un pollito de pingüino que no para quieto. Zip
 acompaña a los niños desde el momento en que se enciende el ordenador.
 
+Para saber por qué existe Zoomies y cómo empezó, lee la entrada del blog
+[From My Godson to Any Child](https://ossystems.tech/blog/zoomies-1-0/) (en inglés).
+
 <p align="center">
   <img src="assets/screenshots/es/greeter.png" alt="La pantalla «¿Quién va a jugar?», con una carita para cada niño" width="720">
 </p>

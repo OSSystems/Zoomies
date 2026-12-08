@@ -17,6 +17,9 @@ An old PC or a Raspberry Pi is enough.
 Meet **Zip**, a penguin chick with a permanent case of the zoomies. Zip
 keeps your kids company from the moment the computer turns on.
 
+To read why Zoomies exists and how it started, see the blog post
+[From My Godson to Any Child](https://ossystems.tech/blog/zoomies-1-0/).
+
 <p align="center">
   <img src="assets/screenshots/en/greeter.png" alt="The “Who's playing?” screen, with one face per kid" width="720">
 </p>

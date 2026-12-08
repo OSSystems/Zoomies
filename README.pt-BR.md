@@ -18,6 +18,9 @@ Um PC antigo ou um Raspberry Pi já basta.
 Conheça o **Zip**, um filhote de pinguim que não para quieto. Ele faz
 companhia às crianças desde o momento em que o computador liga.
 
+Para saber por que o Zoomies existe e como ele começou, leia o post
+[From My Godson to Any Child](https://ossystems.tech/blog/zoomies-1-0/) (em inglês).
+
 <p align="center">
   <img src="assets/screenshots/pt-BR/greeter.png" alt="A tela “Quem vai jogar?”, com um rostinho para cada criança" width="720">
 </p>
