@@ -126,7 +126,7 @@ class Admin:
             return {"pinSet": self.pin_set()}
         if action == "pin-locked":
             user = message.get("user")
-            if user is not None:
+            if user is not None and user not in state.desktop_users():
                 self.kid(user)
             return {"locked": self.pin_locked(user)}
         if action == "kid-pins":

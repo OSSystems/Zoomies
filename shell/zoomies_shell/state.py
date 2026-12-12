@@ -88,6 +88,11 @@ def kids_by_user(config=None):
     return {kid["user"]: kid for kid in config["kids"]}
 
 
+def desktop_users(config=None):
+    config = config or load_config()
+    return {desktop["user"] for desktop in config.get("desktops", [])}
+
+
 def current_kid(config):
     """The kid this session belongs to; anyone else has no place here."""
     user = pwd.getpwuid(os.getuid()).pw_name

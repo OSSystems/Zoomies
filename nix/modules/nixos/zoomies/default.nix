@@ -113,6 +113,21 @@ in
       etc."zoomies/config.json".text = builtins.toJSON {
         assets = "${cfg.package}/share/zoomies";
         defaultGames = gamePaths cfg.games;
+        desktopSession = if cfg.desktopSessions == { } then null else cfg.sessions.desktop;
+        desktopShare =
+          if cfg.desktopSessions == { } then
+            null
+          else
+            "${config.services.displayManager.sessionData.desktops}/share";
+        desktops = lib.mapAttrsToList (user: d: {
+          inherit user;
+          inherit (d)
+            avatar
+            color
+            name
+            session
+            ;
+        }) cfg.desktopSessions;
         internet.backend = cfg.internetBackend;
         kidSession = cfg.sessions.kid;
         kids = lib.mapAttrsToList (user: k: {
@@ -167,6 +182,7 @@ in
   };
   imports = [
     ./admin.nix
+    ./desktops.nix
     ./kiosk.nix
     ./language.nix
     ./network.nix
@@ -176,6 +192,33 @@ in
     ./screen-time.nix
   ];
   options.zoomies = {
+    desktopSessions = lib.mkOption {
+      default = { };
+      description = ''
+        Grown-ups who keep their own desktop on this computer. Their face
+        on the profile screen asks for their password and starts the
+        session, the way a display manager would. The attribute name is the
+        login account, which must exist and not be a kid.
+      '';
+      example = lib.literalExpression ''
+        {
+          bruna = { avatar = "🌻"; color = "yellow"; name = "Bruna"; session = "cinnamon"; };
+        }
+      '';
+      type = lib.types.attrsOf (
+        lib.types.submodule {
+          imports = [ profile ];
+          options.session = lib.mkOption {
+            description = ''
+              Name of the X11 or Wayland session to start, one of
+              `services.displayManager.sessionData.sessionNames`.
+            '';
+            example = "cinnamon";
+            type = lib.types.str;
+          };
+        }
+      );
+    };
     enable = lib.mkEnableOption "the Zoomies kids desktop";
     games = lib.mkOption {
       default = with pkgs; [
@@ -239,6 +282,11 @@ in
       type = lib.types.nullOr lib.types.str;
     };
     sessions = {
+      desktop = lib.mkOption {
+        description = "Command greetd starts for a grown-up's desktop, with the session's name.";
+        internal = true;
+        type = lib.types.path;
+      };
       kid = lib.mkOption {
         description = "Command greetd starts for a kid.";
         internal = true;
