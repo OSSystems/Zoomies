@@ -165,7 +165,6 @@ in
         "xe"
       ];
       systemd.contents."/etc/plymouth/plymouthd.conf".source = lib.mkForce daemonConfig;
-      verbose = false;
     };
     kernelParams = [
       "quiet"
