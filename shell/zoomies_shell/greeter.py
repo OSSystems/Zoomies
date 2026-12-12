@@ -32,18 +32,20 @@ class Greetd:
             data += chunk
         return data
 
-    def login(self, user, command, secret=None, session_type="wayland"):
+    def login(self, user, command, secret=None, session_type="wayland", env=()):
         """Return None on success or a short reason on failure."""
         if self.path is None:
             print(f"(no greetd) would start {command} for {user}", file=sys.stderr)
             return None
+        command = command if isinstance(command, list) else [command]
+        env = [f"XDG_SESSION_TYPE={session_type}", *env]
         try:
-            return self._login(user, command, secret, session_type)
+            return self._login(user, command, secret, env)
         except (OSError, ValueError, KeyError, struct.error) as error:
             print(f"greetd: {error!r}", file=sys.stderr)
             return "error"
 
-    def _login(self, user, command, secret, session_type):
+    def _login(self, user, command, secret, env):
         # greetd keeps one pending session per connection across requests,
         # so every request reuses the same socket.
         with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as sock:
@@ -72,8 +74,8 @@ class Greetd:
             reply = send(
                 {
                     "type": "start_session",
-                    "cmd": [command],
-                    "env": [f"XDG_SESSION_TYPE={session_type}"],
+                    "cmd": command,
+                    "env": env,
                 }
             )
             if reply["type"] == "error":
@@ -128,6 +130,8 @@ class Greeter(Gtk.ApplicationWindow):
         page.append(scroller)
 
         bottom = Gtk.Box(spacing=16)
+        for desktop in config.get("desktops", []):
+            bottom.append(self._desktop_button(desktop))
         parent = ui.big_button(_("Grown-ups"), "subtle", "🔒")
         hold = Gtk.GestureLongPress(delay_factor=3.0)
         hold.connect("pressed", lambda *_args: self.ask_pin())
@@ -230,6 +234,15 @@ class Greeter(Gtk.ApplicationWindow):
         button.note = note
         button.connect("clicked", lambda *_args: self.play(kid))
         self.tiles[kid["user"]] = button
+        return button
+
+    def _desktop_button(self, desktop):
+        button = Gtk.Button(valign=Gtk.Align.CENTER, css_classes=["big-button", "subtle"])
+        box = Gtk.Box(spacing=12)
+        box.append(ui.avatar(desktop, "chip"))
+        box.append(Gtk.Label(label=desktop["name"]))
+        button.set_child(box)
+        button.connect("clicked", lambda *_args: self.ask_password(desktop))
         return button
 
     def refresh(self):
@@ -429,6 +442,67 @@ class Greeter(Gtk.ApplicationWindow):
         box.append(cancel)
         self.overlay.show(box)
         pad.grab_focus()
+
+
+    def ask_password(self, desktop):
+        if self.overlay.open:
+            return
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16)
+        heading = Gtk.Box(spacing=16, halign=Gtk.Align.CENTER)
+        heading.append(ui.avatar(desktop, "small"))
+        heading.append(
+            Gtk.Label(
+                label=_("Hi, {name}! Type your password.").format(name=desktop["name"]),
+                css_classes=["dialog-title"],
+            )
+        )
+        box.append(heading)
+        password = ui.pin_entry(_("Password"))
+        box.append(password)
+        message = ui.message_label()
+        box.append(message)
+        row = Gtk.Box(spacing=16, halign=Gtk.Align.CENTER)
+        cancel = ui.big_button(_("Cancel"), "no", "✖")
+        cancel.connect("clicked", lambda *_args: self.overlay.close())
+        row.append(cancel)
+        enter = ui.big_button(_("Log in"), "yes", "➜")
+        row.append(enter)
+        box.append(row)
+
+        def submit(*_args):
+            error = self.start_desktop(desktop, password.get_text())
+            if error is None:
+                return
+            password.set_text("")
+            password.grab_focus()
+            if self.pin_locked(desktop["user"]):
+                message.set_label(_("Too many tries. Wait a little and try again."))
+            elif error == "auth_error":
+                message.set_label(_("That is not the password."))
+            else:
+                message.set_label(_("Oops, that did not work."))
+
+        password.connect("activate", submit)
+        enter.connect("clicked", submit)
+        self.overlay.show(box)
+        password.grab_focus()
+
+    def start_desktop(self, desktop, password):
+        """Start the grown-up's desktop: None once it starts, or greetd's reason."""
+        session = desktop["session"]
+        wayland = os.path.exists(
+            os.path.join(self.config["desktopShare"], "wayland-sessions", f"{session}.desktop")
+        )
+        error = self.greetd.login(
+            desktop["user"],
+            [self.config["desktopSession"], session],
+            password,
+            session_type="wayland" if wayland else "x11",
+            env=[f"XDG_SESSION_DESKTOP={session}"],
+        )
+        if error is None:
+            self.overlay.fade_to_sky(self.get_application().quit)
+        return error
 
 
 class Setup:

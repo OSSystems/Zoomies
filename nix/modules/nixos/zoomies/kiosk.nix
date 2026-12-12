@@ -15,6 +15,8 @@ let
   ];
   kidCondition = lib.concatMapStringsSep " || " (group: "subject.isInGroup(\"${group}\")") kidGroups;
   pam = "${config.security.pam.package}/lib/security";
+  greetdIncludesLogin =
+    lib.versionAtLeast lib.trivial.release "26.11" && config.security.shadow.enable;
 
   # Cage clears to black until its window draws, a flash between the boot
   # splash and the greeter and whenever a game starts; it paints the sky.
@@ -168,73 +170,88 @@ in
           };
         in
         {
-          greetd.rules = lib.mkMerge [
-            lockout
+          greetd = lib.mkMerge [
+            (lib.mkIf greetdIncludesLogin {
+              allowNullPassword = true;
+              enableGnomeKeyring = lib.mkDefault config.services.gnome.gnome-keyring.enable;
+              startSession = true;
+              useDefaultRules = lib.mkForce true;
+            })
             {
-              # Kids have no password: picking the avatar is the login,
-              # unless a grown-up gave the kid a PIN. Then the kid's PIN or
-              # the grown-ups PIN opens the account, and wrong ones count
-              # towards the kid's own lock. The rules run in this order,
-              # after faillock's preauth and ahead of every module that
-              # would prompt for a password, such as the early pam_unix
-              # that GNOME Keyring adds; the jumps count rules.
-              # greetd sets up the greeter's credentials without signing
-              # it in first, so these rules then run with every module
-              # answering PAM_IGNORE, or success for faillock. A jump on
-              # PAM_IGNORE would make that the stack's answer and keep the
-              # greeter from starting, so none jumps on it.
-              auth = {
-                zoomies-kid = {
-                  args = [
-                    "quiet"
-                    "user"
-                    "ingroup"
-                    "zoomies-kids"
-                  ];
-                  control = "[success=1 ignore=ignore default=ignore]";
-                  modulePath = "${pam}/pam_succeed_if.so";
-                  order = 10020;
-                };
-                zoomies-kid-pin = {
-                  args = [
-                    "quiet"
-                    "expose_authtok"
-                    kidPin
-                    "check"
-                  ];
-                  control = "[success=done ignore=ignore default=ignore]";
-                  modulePath = "${pam}/pam_exec.so";
-                  order = 10023;
-                };
-                zoomies-kid-pin-authfail = {
-                  args = [ "authfail" ] ++ options;
-                  control = "[success=ok default=die]";
-                  modulePath = faillock;
-                  order = 10024;
-                };
-                zoomies-kid-without-pin = {
-                  args = [
-                    "quiet"
-                    kidPin
-                    "open"
-                  ];
-                  control = "sufficient";
-                  modulePath = "${pam}/pam_exec.so";
-                  order = 10022;
-                };
-                # Not a kid: on to the grown-ups' rules.
-                zoomies-older-kid = {
-                  args = [
-                    "quiet"
-                    "user"
-                    "ingroup"
-                    "zoomies-older"
-                  ];
-                  control = "[success=ok ignore=ignore default=3]";
-                  modulePath = "${pam}/pam_succeed_if.so";
-                  order = 10021;
-                };
-              };
+              rules = lib.mkMerge [
+                (lib.mkIf greetdIncludesLogin (
+                  lib.genAttrs [ "account" "auth" "password" "session" ] (_: {
+                    login.enable = lib.mkForce false;
+                  })
+                ))
+                lockout
+                {
+                  # Kids have no password: picking the avatar is the login,
+                  # unless a grown-up gave the kid a PIN. Then the kid's PIN or
+                  # the grown-ups PIN opens the account, and wrong ones count
+                  # towards the kid's own lock. The rules run in this order,
+                  # after faillock's preauth and ahead of every module that
+                  # would prompt for a password, such as the early pam_unix
+                  # that GNOME Keyring adds; the jumps count rules.
+                  # greetd sets up the greeter's credentials without signing
+                  # it in first, so these rules then run with every module
+                  # answering PAM_IGNORE, or success for faillock. A jump on
+                  # PAM_IGNORE would make that the stack's answer and keep the
+                  # greeter from starting, so none jumps on it.
+                  auth = {
+                    zoomies-kid = {
+                      args = [
+                        "quiet"
+                        "user"
+                        "ingroup"
+                        "zoomies-kids"
+                      ];
+                      control = "[success=1 ignore=ignore default=ignore]";
+                      modulePath = "${pam}/pam_succeed_if.so";
+                      order = 10020;
+                    };
+                    zoomies-kid-pin = {
+                      args = [
+                        "quiet"
+                        "expose_authtok"
+                        kidPin
+                        "check"
+                      ];
+                      control = "[success=done ignore=ignore default=ignore]";
+                      modulePath = "${pam}/pam_exec.so";
+                      order = 10023;
+                    };
+                    zoomies-kid-pin-authfail = {
+                      args = [ "authfail" ] ++ options;
+                      control = "[success=ok default=die]";
+                      modulePath = faillock;
+                      order = 10024;
+                    };
+                    zoomies-kid-without-pin = {
+                      args = [
+                        "quiet"
+                        kidPin
+                        "open"
+                      ];
+                      control = "sufficient";
+                      modulePath = "${pam}/pam_exec.so";
+                      order = 10022;
+                    };
+                    # Not a kid: on to the grown-ups' rules.
+                    zoomies-older-kid = {
+                      args = [
+                        "quiet"
+                        "user"
+                        "ingroup"
+                        "zoomies-older"
+                      ];
+                      control = "[success=ok ignore=ignore default=3]";
+                      modulePath = "${pam}/pam_succeed_if.so";
+                      order = 10021;
+                    };
+                  };
+                }
+              ];
             }
           ];
           # Older kids can reach a text console from their desktop.

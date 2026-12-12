@@ -2,8 +2,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: zoomies\n"
-"Report-Msgid-Bugs-To: https://github.com/OSSystems/zoomies/issues\n"
-"POT-Creation-Date: 2026-12-06 13:06-0300\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-12 17:05-0300\n"
 "PO-Revision-Date: 2026-11-15 00:00-0300\n"
 "Last-Translator: Zoomies\n"
 "Language-Team: Spanish\n"
@@ -139,6 +139,25 @@ msgid ""
 msgstr ""
 "🔒\n"
 "Solo para adultos"
+
+#, python-brace-format
+msgid "Hi, {name}! Type your password."
+msgstr "¡Hola, {name}! Escribe tu contraseña."
+
+msgid "Password"
+msgstr "Contraseña"
+
+msgid "Log in"
+msgstr "Entrar"
+
+msgid "Too many tries. Wait a little and try again."
+msgstr "Demasiados intentos. Espera un poco y vuelve a intentarlo."
+
+msgid "That is not the password."
+msgstr "Esa no es la contraseña."
+
+msgid "Oops, that did not work."
+msgstr "Uy, eso no funcionó."
 
 msgid ""
 "👋 Welcome to Zoomies!\n"
@@ -461,7 +480,9 @@ msgstr "🔑 El PIN nuevo otra vez"
 msgid ""
 "🔑\n"
 "You have no PIN. A grown-up can give you one."
-msgstr "🔑\nNo tienes PIN. Un adulto puede darte uno."
+msgstr ""
+"🔑\n"
+"No tienes PIN. Un adulto puede darte uno."
 
 msgid "Write and study"
 msgstr "Escribir y estudiar"
@@ -864,9 +885,6 @@ msgstr "📶 Otra red"
 
 msgid "Network name"
 msgstr "Nombre de la red"
-
-msgid "Password"
-msgstr "Contraseña"
 
 msgid "Leave the password empty for an open network."
 msgstr "Deja la contraseña vacía para una red abierta."

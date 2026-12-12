@@ -204,6 +204,22 @@ its name, such as `releases/v1.0.0/zoomies-installer-v1.0.0.iso`.
 }
 ```
 
+Zoomies runs greetd and its own profile screen in place of another display
+manager. A grown-up who keeps a desktop on the same computer gets a face
+there that asks for their own password and starts that session, X11 or
+Wayland:
+
+```nix
+{
+  services.xserver.desktopManager.cinnamon.enable = true;
+  zoomies.desktopSessions.bruna = {
+    avatar = "🌻";
+    name = "Bruna";
+    session = "cinnamon";
+  };
+}
+```
+
 ## The READMEs and their pictures
 
 The README is written for families, in English (`README.md`), Brazilian
@@ -237,6 +253,7 @@ All Nix code lives under `nix/` and is wired by
 | `nix/checks/installer.nix` | `checks.installer` (BIOS/UEFI install and boot in QEMU) |
 | `nix/checks/raspberry-pi.nix` | `checks.raspberry-pi` (Pi image boot and update in QEMU) |
 | `nix/checks/kiosk.nix` | `checks.kiosk` (logins, PIN, screen time, network block, home reset) |
+| `nix/checks/desktops.nix` | `checks.desktops` (grown-ups log in to their own X11 and Wayland desktops from the profile screen) |
 | `nix/checks/kiosk-memory.nix` | `checks.kiosk-memory` (games, Firefox and Writer settle within the minimum supported RAM) |
 | `nix/checks/shell-tests.nix` | `checks.shell-tests` (the screen time and internet rules, without a VM) |
 | `nix/checks/translations.nix` | `checks.translations` (every string the screens show is translatable; each translation compiles) |

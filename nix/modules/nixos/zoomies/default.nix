@@ -10,13 +10,13 @@ let
   fixGame = import ./games.nix { inherit lib pkgs; };
   gamePaths = map (game: toString (fixGame game));
 
-  kid =
+  profile =
     { name, ... }:
     {
       options = {
         avatar = lib.mkOption {
           default = "🐧";
-          description = "Emoji the kid picks on the profile screen.";
+          description = "Emoji on the profile screen.";
           type = lib.types.str;
         };
         color = lib.mkOption {
@@ -33,49 +33,6 @@ let
             "yellow"
           ];
         };
-        dailyMinutes = lib.mkOption {
-          default = null;
-          description = ''
-            Minutes of play a day, or null for no limit. Parents can change
-            it at runtime from the grown-ups panel.
-          '';
-          type = lib.types.nullOr lib.types.ints.positive;
-        };
-        games = lib.mkOption {
-          default = cfg.games;
-          defaultText = lib.literalExpression "config.zoomies.games";
-          description = "Games on this kid's home screen.";
-          type = lib.types.listOf lib.types.package;
-        };
-        hours = lib.mkOption {
-          default = null;
-          description = "Time of day when playing is allowed, or null for any time.";
-          example = {
-            end = "20:00";
-            start = "08:00";
-          };
-          type = lib.types.nullOr (
-            lib.types.submodule {
-              options = {
-                # "24:00" lets a window run until midnight.
-                end = lib.mkOption { type = lib.types.strMatching "(([01][0-9]|2[0-3]):[0-5][0-9])|24:00"; };
-                start = lib.mkOption { type = lib.types.strMatching "([01][0-9]|2[0-3]):[0-5][0-9]"; };
-              };
-            }
-          );
-        };
-        kind = lib.mkOption {
-          default = "little";
-          description = ''
-            `little` gets the fullscreen game tiles and no network; `older`
-            gets a desktop with study apps, filtered web and a home that is
-            never reset.
-          '';
-          type = lib.types.enum [
-            "little"
-            "older"
-          ];
-        };
         name = lib.mkOption {
           default = name;
           defaultText = lib.literalExpression "<attribute name>";
@@ -84,6 +41,55 @@ let
         };
       };
     };
+
+  kid = {
+    imports = [ profile ];
+    options = {
+      dailyMinutes = lib.mkOption {
+        default = null;
+        description = ''
+          Minutes of play a day, or null for no limit. Parents can change
+          it at runtime from the grown-ups panel.
+        '';
+        type = lib.types.nullOr lib.types.ints.positive;
+      };
+      games = lib.mkOption {
+        default = cfg.games;
+        defaultText = lib.literalExpression "config.zoomies.games";
+        description = "Games on this kid's home screen.";
+        type = lib.types.listOf lib.types.package;
+      };
+      hours = lib.mkOption {
+        default = null;
+        description = "Time of day when playing is allowed, or null for any time.";
+        example = {
+          end = "20:00";
+          start = "08:00";
+        };
+        type = lib.types.nullOr (
+          lib.types.submodule {
+            options = {
+              # "24:00" lets a window run until midnight.
+              end = lib.mkOption { type = lib.types.strMatching "(([01][0-9]|2[0-3]):[0-5][0-9])|24:00"; };
+              start = lib.mkOption { type = lib.types.strMatching "([01][0-9]|2[0-3]):[0-5][0-9]"; };
+            };
+          }
+        );
+      };
+      kind = lib.mkOption {
+        default = "little";
+        description = ''
+          `little` gets the fullscreen game tiles and no network; `older`
+          gets a desktop with study apps, filtered web and a home that is
+          never reset.
+        '';
+        type = lib.types.enum [
+          "little"
+          "older"
+        ];
+      };
+    };
+  };
 in
 {
   config = lib.mkIf cfg.enable {
@@ -107,6 +113,21 @@ in
       etc."zoomies/config.json".text = builtins.toJSON {
         assets = "${cfg.package}/share/zoomies";
         defaultGames = gamePaths cfg.games;
+        desktopSession = if cfg.desktopSessions == { } then null else cfg.sessions.desktop;
+        desktopShare =
+          if cfg.desktopSessions == { } then
+            null
+          else
+            "${config.services.displayManager.sessionData.desktops}/share";
+        desktops = lib.mapAttrsToList (user: d: {
+          inherit user;
+          inherit (d)
+            avatar
+            color
+            name
+            session
+            ;
+        }) cfg.desktopSessions;
         internet.backend = cfg.internetBackend;
         kidSession = cfg.sessions.kid;
         kids = lib.mapAttrsToList (user: k: {
@@ -161,6 +182,7 @@ in
   };
   imports = [
     ./admin.nix
+    ./desktops.nix
     ./kiosk.nix
     ./language.nix
     ./network.nix
@@ -170,6 +192,33 @@ in
     ./screen-time.nix
   ];
   options.zoomies = {
+    desktopSessions = lib.mkOption {
+      default = { };
+      description = ''
+        Grown-ups who keep their own desktop on this computer. Their face
+        on the profile screen asks for their password and starts the
+        session, the way a display manager would. The attribute name is the
+        login account, which must exist and not be a kid.
+      '';
+      example = lib.literalExpression ''
+        {
+          bruna = { avatar = "🌻"; color = "yellow"; name = "Bruna"; session = "cinnamon"; };
+        }
+      '';
+      type = lib.types.attrsOf (
+        lib.types.submodule {
+          imports = [ profile ];
+          options.session = lib.mkOption {
+            description = ''
+              Name of the X11 or Wayland session to start, one of
+              `services.displayManager.sessionData.sessionNames`.
+            '';
+            example = "cinnamon";
+            type = lib.types.str;
+          };
+        }
+      );
+    };
     enable = lib.mkEnableOption "the Zoomies kids desktop";
     games = lib.mkOption {
       default = with pkgs; [
@@ -233,6 +282,11 @@ in
       type = lib.types.nullOr lib.types.str;
     };
     sessions = {
+      desktop = lib.mkOption {
+        description = "Command greetd starts for a grown-up's desktop, with the session's name.";
+        internal = true;
+        type = lib.types.path;
+      };
       kid = lib.mkOption {
         description = "Command greetd starts for a kid.";
         internal = true;

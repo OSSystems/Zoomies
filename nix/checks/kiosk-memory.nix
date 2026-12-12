@@ -98,7 +98,7 @@ pkgs.testers.runNixOSTest {
         machine.succeed("pgrep -u max -f soffice")
         nothing_killed()
         machine.succeed(f"printf '%s\\n' {shlex.join(memory_report)} > /tmp/memory-report.txt")
-        machine.copy_from_vm("/tmp/memory-report.txt")
+        machine.copy_from_machine("/tmp/memory-report.txt")
 
   '';
 }

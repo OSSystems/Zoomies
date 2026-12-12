@@ -5,7 +5,7 @@
     # Not following our nixpkgs keeps its Raspberry Pi kernels hitting its
     # binary cache.
     nixos-raspberrypi.url = "github:nvmd/nixos-raspberrypi/main";
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
     pedantix = {
       inputs.nixpkgs.follows = "nixpkgs";
       url = "github:Swarsel/pedantix";
