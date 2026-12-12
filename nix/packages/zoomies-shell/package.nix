@@ -38,10 +38,19 @@ python3Packages.buildPythonApplication {
   # PAM runs the kid PIN check with no PATH, and that check asks PAM in
   # turn about the grown-ups PIN.
   makeWrapperArgs = [
-    "--set-default ZOOMIES_FAILLOCK ${linux-pam}/bin/faillock"
-    "--set-default ZOOMIES_LIBCRYPT ${libxcrypt}/lib/libcrypt.so.2"
-    "--set-default ZOOMIES_PAMTESTER ${lib.getExe pamtester}"
-    "--suffix PATH : ${libnotify}/bin"
+    "--set-default"
+    "ZOOMIES_FAILLOCK"
+    "${linux-pam}/bin/faillock"
+    "--set-default"
+    "ZOOMIES_LIBCRYPT"
+    "${libxcrypt}/lib/libcrypt.so.2"
+    "--set-default"
+    "ZOOMIES_PAMTESTER"
+    (lib.getExe pamtester)
+    "--suffix"
+    "PATH"
+    ":"
+    "${libnotify}/bin"
   ];
   meta = {
     description = "Kid-friendly kiosk shell for Zoomies";
