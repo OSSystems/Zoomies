@@ -1,16 +1,28 @@
-# Some games ship no desktop entry, or only a tiny icon, which would leave
-# them missing or blurry on the home screen. Known ones get patched here;
-# any other package passes through untouched.
 { lib, pkgs }:
 
 let
+  gameLauncher = import ./game-launcher.nix { inherit lib pkgs; };
+
   neverballEntry =
     pkg: name: desktopName:
-    pkgs.makeDesktopItem {
+    gameLauncher {
       inherit desktopName name;
-      categories = [ "Game" ];
-      exec = "${pkg}/bin/${name}";
+      command = "${pkg}/bin/${name}";
       icon = "${pkg}/share/neverball/data/icon/${name}.png";
+      prepare = ''
+        if [[ -n ''${WAYLAND_DISPLAY:-} ]]; then
+          export SDL_VIDEODRIVER=wayland
+        fi
+        dir="$HOME/.neverball"
+        mkdir -p "$dir"
+        settings="$dir/neverballrc"
+        tmp=$(mktemp "$dir/neverballrc.XXXXXXXX")
+        if [[ -f $settings ]]; then
+          ${lib.getExe pkgs.gawk} '$1 !~ /^(fullscreen|highdpi)$/' "$settings" > "$tmp"
+        fi
+        printf 'fullscreen 1\nhighdpi 0\n' >> "$tmp"
+        mv -T "$tmp" "$settings"
+      '';
     };
 
   withEntries =
@@ -33,26 +45,11 @@ let
     };
 
   fixups = {
-    # Neverball and Neverputt size their drawing once, right after making
-    # the window, and ignore resizes, so they draw in a corner of the
-    # screen-sized window they get. In their own fullscreen mode they take
-    # the size of the screen, but their high-DPI mode asks the window, which
-    # is still at its first size then. Both are forced, whatever an earlier
-    # session saved, since their settings survive the home reset.
     neverball =
       pkg:
-      let
-        fullscreen = pkg.overrideAttrs (old: {
-          postPatch = (old.postPatch or "") + ''
-            substituteInPlace share/video.c \
-              --replace-fail 'video_mode(config_get_d(CONFIG_FULLSCREEN),' 'video_mode(1,' \
-              --replace-fail 'config_get_d(CONFIG_HIGHDPI)     ? 1 : 0' '0'
-          '';
-        });
-      in
-      withEntries fullscreen [
-        (neverballEntry fullscreen "neverball" "Neverball")
-        (neverballEntry fullscreen "neverputt" "Neverputt")
+      withEntries pkg [
+        (neverballEntry pkg "neverball" "Neverball")
+        (neverballEntry pkg "neverputt" "Neverputt")
       ];
     tuxpaint = pkg: withIcon pkg "tuxpaint.desktop" "share/tuxpaint/images/tuxpaint-icon.svg";
   };

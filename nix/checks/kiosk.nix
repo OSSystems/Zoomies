@@ -255,26 +255,31 @@ pkgs.testers.runNixOSTest {
         machine.sleep(2)
         machine.succeed("pgrep -u ana -f zoomies-launcher")
 
-    with subtest("Neverputt fills the screen even if it was saved windowed"):
-        machine.succeed(
-            "runuser -u ana -- sh -c 'mkdir -p ~/.neverball"
-            " && printf \"fullscreen 0\\nwidth 800\\nheight 600\\n\" > ~/.neverball/neverballrc'"
-        )
-        machine.screenshot("neverputt-before")
-        machine.succeed("${asGame} ana neverputt >/dev/null 2>&1 &")
-        machine.wait_until_succeeds("grep -q 'Created a window' ~ana/.neverball/neverputt.log")
-        machine.sleep(10)
-        machine.screenshot("neverputt")
-        # Drawn in a corner, the game leaves the rest of its window black,
-        # or the launcher showing around a window that kept its first size.
-        def corners(name):
-            with Image.open(f"{machine.out_dir}/{name}.png") as shot:
-                rgb = shot.convert("RGB")
-                return [rgb.getpixel((rgb.width - 20, y)) for y in (20, rgb.height - 20)]
+    def corners(name):
+        with Image.open(f"{machine.out_dir}/{name}.png") as shot:
+            rgb = shot.convert("RGB")
+            return [rgb.getpixel((rgb.width - 20, y)) for y in (20, rgb.height - 20)]
 
-        for before, after in zip(corners("neverputt-before"), corners("neverputt")):
-            assert after not in ((0, 0, 0), before), f"Neverputt leaves a corner uncovered: {after}"
-        quit("ana", "neverputt")
+
+    for game in ("neverputt", "neverball"):
+        with subtest(f"{game} fills the screen even if it was saved windowed"):
+            machine.succeed(
+                "runuser -u ana -- sh -c 'mkdir -p ~/.neverball"
+                " && printf \"fullscreen 0\\nwidth 800\\nheight 600\\nhighdpi 1\\nsound_volume 3\\n\""
+                " > ~/.neverball/neverballrc'"
+            )
+            machine.screenshot(f"{game}-before")
+            machine.succeed(
+                f"${asGame} ana ${pkgs.glib.bin}/bin/gio launch"
+                f" /run/current-system/sw/share/applications/{game}.desktop >/dev/null 2>&1"
+            )
+            machine.wait_until_succeeds(f"grep -q 'Created a window' ~ana/.neverball/{game}.log")
+            machine.sleep(10)
+            machine.screenshot(game)
+            for before, after in zip(corners(f"{game}-before"), corners(game)):
+                assert after not in ((0, 0, 0), before), f"{game} leaves a corner uncovered: {after}"
+            machine.succeed("grep -qx 'sound_volume 3' ~ana/.neverball/neverballrc")
+            quit("ana", game)
 
     with subtest("little kids cannot reach the network"):
         offline(machine, "ana")
