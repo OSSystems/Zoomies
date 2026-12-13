@@ -92,6 +92,7 @@ pkgs.testers.runNixOSTest {
       { nodes, ... }:
       {
         imports = [ common.machine ];
+        zoomies.games = [ pkgs.neverball ];
         zoomies.older.dnsFilter.servers = [ nodes.server.networking.primaryIPAddress ];
       };
     # Web server, stand-in family DNS filter and another computer at home.
@@ -139,6 +140,13 @@ pkgs.testers.runNixOSTest {
         machine.succeed(
             f"echo '{json.dumps(data)}' > /var/lib/zoomies/{name}.json"
         )
+
+
+    def select_kid(user):
+        machine.wait_for_text("Grown-ups", timeout=60)
+        for _ in range(("ana", "ben", "lia", "zoe", "max").index(user)):
+            machine.send_key("right")
+        machine.send_key("ret")
 
 
     def enter_pin(pin):
@@ -255,26 +263,31 @@ pkgs.testers.runNixOSTest {
         machine.sleep(2)
         machine.succeed("pgrep -u ana -f zoomies-launcher")
 
-    with subtest("Neverputt fills the screen even if it was saved windowed"):
-        machine.succeed(
-            "runuser -u ana -- sh -c 'mkdir -p ~/.neverball"
-            " && printf \"fullscreen 0\\nwidth 800\\nheight 600\\n\" > ~/.neverball/neverballrc'"
-        )
-        machine.screenshot("neverputt-before")
-        machine.succeed("${asGame} ana neverputt >/dev/null 2>&1 &")
-        machine.wait_until_succeeds("grep -q 'Created a window' ~ana/.neverball/neverputt.log")
-        machine.sleep(10)
-        machine.screenshot("neverputt")
-        # Drawn in a corner, the game leaves the rest of its window black,
-        # or the launcher showing around a window that kept its first size.
-        def corners(name):
-            with Image.open(f"{machine.out_dir}/{name}.png") as shot:
-                rgb = shot.convert("RGB")
-                return [rgb.getpixel((rgb.width - 20, y)) for y in (20, rgb.height - 20)]
+    def corners(name):
+        with Image.open(f"{machine.out_dir}/{name}.png") as shot:
+            rgb = shot.convert("RGB")
+            return [rgb.getpixel((rgb.width - 20, y)) for y in (20, rgb.height - 20)]
 
-        for before, after in zip(corners("neverputt-before"), corners("neverputt")):
-            assert after not in ((0, 0, 0), before), f"Neverputt leaves a corner uncovered: {after}"
-        quit("ana", "neverputt")
+
+    for game in ("neverputt", "neverball"):
+        with subtest(f"{game} fills the screen even if it was saved windowed"):
+            machine.succeed(
+                "runuser -u ana -- sh -c 'mkdir -p ~/.neverball"
+                " && printf \"fullscreen 0\\nwidth 800\\nheight 600\\nhighdpi 1\\nsound_volume 3\\n\""
+                " > ~/.neverball/neverballrc'"
+            )
+            machine.screenshot(f"{game}-before")
+            machine.succeed(
+                f"${asGame} ana ${pkgs.glib.bin}/bin/gio launch"
+                f" /run/current-system/sw/share/applications/{game}.desktop >/dev/null 2>&1"
+            )
+            machine.wait_until_succeeds(f"grep -q 'Created a window' ~ana/.neverball/{game}.log")
+            machine.sleep(10)
+            machine.screenshot(game)
+            for before, after in zip(corners(f"{game}-before"), corners(game)):
+                assert after not in ((0, 0, 0), before), f"{game} leaves a corner uncovered: {after}"
+            machine.succeed("grep -qx 'sound_volume 3' ~ana/.neverball/neverballrc")
+            quit("ana", game)
 
     with subtest("little kids cannot reach the network"):
         offline(machine, "ana")
@@ -516,11 +529,7 @@ pkgs.testers.runNixOSTest {
     with subtest("the profile screen asks a kid with a PIN for it"):
         machine.succeed(kid_pin("lia", "pictures", "9137"))
         restart_greeter()
-        # Tiles: ana, ben, lia.
-        for _ in range(2):
-            machine.send_key("right")
-            machine.sleep(1)
-        machine.send_key("ret")
+        select_kid("lia")
         machine.sleep(2)
         machine.screenshot("kid-pin-pictures")
         # Keys type the place of each picture.
@@ -557,10 +566,7 @@ pkgs.testers.runNixOSTest {
         machine.succeed("greetd-try lia 4321")
         # The screen a kid uses, which the older kids' shelf starts.
         restart_greeter()
-        for _ in range(2):
-            machine.send_key("right")
-            machine.sleep(1)
-        machine.send_key("ret")
+        select_kid("lia")
         machine.sleep(2)
         machine.send_chars("4321\n")
         wait_for_ready("zoomies-launcher", "lia")
@@ -579,12 +585,7 @@ pkgs.testers.runNixOSTest {
 
     with subtest("an older kid gets the desktop"):
         restart_greeter()
-        # Tiles: ana, ben, lia, then the kids added above.
-        for _ in range(4):
-            machine.send_key("right")
-            machine.sleep(1)
-        machine.screenshot("greeter-more-kids")
-        machine.send_key("ret")
+        select_kid("max")
         machine.wait_until_succeeds("pgrep -u max xfce4-session", timeout=60)
         find_window("^Zoomies shelf$")
         find_window("^Zip$")
@@ -673,6 +674,26 @@ pkgs.testers.runNixOSTest {
         machine.succeed(in_max_x("xdotool key Escape"))
         machine.wait_until_fails(in_max_x('xdotool search --onlyvisible --name "^Apps$"'))
 
+    with subtest("a game covers the shelf until the older kid closes it"):
+        machine.succeed(in_max_x(
+            "${pkgs.glib.bin}/bin/gio launch /run/current-system/sw/share/applications/neverball.desktop"
+            " >/dev/null 2>&1 &"
+        ))
+        hint = in_max_x('xdotool search --onlyvisible --name "^Zoomies game hint$"')
+        bar = in_max_x('xdotool search --onlyvisible --name "^Zoomies shelf$"')
+        machine.wait_until_succeeds(hint, timeout=30)
+        machine.fail(bar)
+        machine.wait_until_fails(hint, timeout=10)
+        game_id = machine.wait_until_succeeds(in_max_x('xdotool search --onlyvisible --class "^neverball$"'))
+        game = window_box(game_id.split()[0])
+        assert int(game["WIDTH"]) == screen_width and int(game["HEIGHT"]) == screen_height, game
+        machine.send_key("alt-f4")
+        machine.wait_until_fails("pgrep -u max -x neverball", timeout=20)
+        machine.wait_until_succeeds(bar)
+        machine.wait_until_succeeds(in_max_x(
+            f"test $(xdotool getactivewindow getwindowpid) = $(xdotool getwindowpid {writer})"
+        ), timeout=20)
+
     with subtest("older kids are online through the family filter only"):
         machine.succeed("getent hosts blocked.test | grep -q '0.0.0.0'")
         machine.succeed("runuser -u max -- curl -sf --max-time 5 http://allowed.test/")
@@ -697,9 +718,7 @@ pkgs.testers.runNixOSTest {
         log_out("max")
         policy = machine.succeed("cat /var/lib/zoomies/policy.json")
         for broken in ('{"kids": {"ben": {"schedule": []}}}', "{broken"):
-            machine.send_key("right")
-            machine.sleep(1)
-            machine.send_key("ret")
+            select_kid("ben")
             wait_for_ready("zoomies-launcher", "ben")
             machine.succeed(f"echo '{broken}' > /var/lib/zoomies/policy.json")
             machine.wait_until_fails("pgrep -u ben cage", timeout=60)
@@ -710,9 +729,7 @@ pkgs.testers.runNixOSTest {
             machine.wait_until_succeeds("zoomies-time status | grep -q '^ben: ok'")
 
     with subtest("screen time fails closed when it cannot be saved"):
-        machine.send_key("right")
-        machine.sleep(1)
-        machine.send_key("ret")
+        select_kid("ben")
         wait_for_ready("zoomies-launcher", "ben")
         machine.succeed("chattr +i /var/lib/zoomies")
         machine.wait_until_fails("pgrep -u ben cage", timeout=90)

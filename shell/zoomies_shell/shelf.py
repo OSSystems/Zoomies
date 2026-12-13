@@ -3,10 +3,9 @@ takes the place of the Xfce panel, which is made for grown-ups.
 
 The Apps button opens the apps a kid may start, the games on a page of
 their own. The apps running sit next to it, the one in front with its
-name; tapping another brings it to the front. Every app fills the screen
-above the shelf and stays that way: kids find their way between full screen
-apps more easily than between overlapping windows. The remaining time, the
-clock, switching player and turning off sit on the right.
+name. Games cover the shelf. Other apps fill the screen above it.
+The remaining time, the clock, switching player and turning off sit on
+the right.
 """
 
 import os
@@ -364,6 +363,7 @@ class Shelf(Gtk.Window):
     def __init__(self, config, kid):
         super().__init__(title="Zoomies shelf")
         self.set_name("shelf")
+        self.set_focus_on_map(False)
         self.set_type_hint(Gdk.WindowTypeHint.DOCK)
         self.set_decorated(False)
         self.set_keep_above(True)
@@ -380,6 +380,12 @@ class Shelf(Gtk.Window):
         # with the apps, where it says what it is for.
         shown = {os.path.basename(info.get_filename()) for info in entries}
         games = [info for info in apps.entries(kid["games"]) if os.path.basename(info.get_filename()) not in shown]
+        self.game_files = {os.path.basename(info.get_filename()) for info in games}
+        self.playing = None
+        self.game_hint = Gtk.Window(type=Gtk.WindowType.POPUP, title="Zoomies game hint")
+        self.game_hint.set_accept_focus(False)
+        self.game_hint.add(label(_("Press Alt+F4 to close the game and go back"), "game-hint"))
+        self.hint_timer = None
         self.known = {}
         for info in [*Gio.AppInfo.get_all(), *entries, *games]:
             if not isinstance(info, Gio.DesktopAppInfo):
@@ -496,6 +502,7 @@ class Shelf(Gtk.Window):
         if not self._ours(window) or window in self.buttons:
             return
         window.connect("state-changed", lambda w, *_args: self._fit(w))
+        window.connect("class-changed", lambda w: self._front())
         self._fit(window)
         button = Running(self, window)
         self.buttons[window] = button
@@ -510,6 +517,33 @@ class Shelf(Gtk.Window):
             button.destroy()
         if not self.buttons:
             self.hint.show()
+        if window == self.playing:
+            self._front()
+
+    def _hide_game_hint(self):
+        self.game_hint.hide()
+        self.hint_timer = None
+        return GLib.SOURCE_REMOVE
+
+    def _set_active_game(self, window):
+        if self.playing == window:
+            return
+        self.playing = window
+        if self.hint_timer is not None:
+            GLib.source_remove(self.hint_timer)
+            self._hide_game_hint()
+        self.set_visible(window is None)
+        if window is None:
+            return
+        if not window.is_fullscreen():
+            window.set_fullscreen(True)
+        geometry = monitor().get_geometry()
+        self.game_hint.show_all()
+        width, height = self.game_hint.get_size()
+        self.game_hint.move(
+            geometry.x + (geometry.width - width) // 2, geometry.y + geometry.height - height - 32
+        )
+        self.hint_timer = GLib.timeout_add(4500, self._hide_game_hint)
 
     def _fit(self, window):
         """Full screen above the shelf, never minimized: an app that is
@@ -530,6 +564,8 @@ class Shelf(Gtk.Window):
         if active not in self.buttons and self.front in self.buttons:
             active = self.front
         self.front = active
+        info = self.app_for(active) if active in self.buttons else None
+        self._set_active_game(active if info and os.path.basename(info.get_filename()) in self.game_files else None)
         for window, button in self.buttons.items():
             button.front(window == active)
 

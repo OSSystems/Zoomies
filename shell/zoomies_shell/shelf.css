@@ -210,3 +210,10 @@ window.flat.background {
   padding: 0;
   outline: none;
 }
+
+.game-hint {
+  background-color: #1d3557;
+  color: white;
+  padding: 10px 22px;
+  font: bold 18px "Andika", sans-serif;
+}

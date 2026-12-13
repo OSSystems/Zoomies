@@ -223,9 +223,6 @@ in
         # Talks to the kids' PIN socket as a kid would.
         pkgs.socat
         pkgs.xdotool
-        # Started by hand, not from the launcher, which would shift the
-        # tiles the other subtests pick by position.
-        (import ../../modules/nixos/zoomies/games.nix { inherit lib pkgs; } pkgs.neverball)
       ];
       imports = [ common ];
       zoomies = {
