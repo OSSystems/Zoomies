@@ -92,6 +92,7 @@ pkgs.testers.runNixOSTest {
       { nodes, ... }:
       {
         imports = [ common.machine ];
+        zoomies.games = [ pkgs.neverball ];
         zoomies.older.dnsFilter.servers = [ nodes.server.networking.primaryIPAddress ];
       };
     # Web server, stand-in family DNS filter and another computer at home.
@@ -677,6 +678,26 @@ pkgs.testers.runNixOSTest {
         machine.screenshot("older-apps-card")
         machine.succeed(in_max_x("xdotool key Escape"))
         machine.wait_until_fails(in_max_x('xdotool search --onlyvisible --name "^Apps$"'))
+
+    with subtest("a game covers the shelf until the older kid closes it"):
+        machine.succeed(in_max_x(
+            "${pkgs.glib.bin}/bin/gio launch /run/current-system/sw/share/applications/neverball.desktop"
+            " >/dev/null 2>&1 &"
+        ))
+        hint = in_max_x('xdotool search --onlyvisible --name "^Zoomies game hint$"')
+        bar = in_max_x('xdotool search --onlyvisible --name "^Zoomies shelf$"')
+        machine.wait_until_succeeds(hint, timeout=30)
+        machine.fail(bar)
+        machine.wait_until_fails(hint, timeout=10)
+        game_id = machine.wait_until_succeeds(in_max_x('xdotool search --onlyvisible --class "^neverball$"'))
+        game = window_box(game_id.split()[0])
+        assert int(game["WIDTH"]) == screen_width and int(game["HEIGHT"]) == screen_height, game
+        machine.send_key("alt-f4")
+        machine.wait_until_fails("pgrep -u max -x neverball", timeout=20)
+        machine.wait_until_succeeds(bar)
+        machine.wait_until_succeeds(in_max_x(
+            f"test $(xdotool getactivewindow getwindowpid) = $(xdotool getwindowpid {writer})"
+        ), timeout=20)
 
     with subtest("older kids are online through the family filter only"):
         machine.succeed("getent hosts blocked.test | grep -q '0.0.0.0'")
