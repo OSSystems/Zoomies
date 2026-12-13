@@ -142,6 +142,13 @@ pkgs.testers.runNixOSTest {
         )
 
 
+    def select_kid(user):
+        machine.wait_for_text("Grown-ups", timeout=60)
+        for _ in range(("ana", "ben", "lia", "zoe", "max").index(user)):
+            machine.send_key("right")
+        machine.send_key("ret")
+
+
     def enter_pin(pin):
         machine.send_key("ctrl-alt-p")
         machine.sleep(2)
@@ -522,11 +529,7 @@ pkgs.testers.runNixOSTest {
     with subtest("the profile screen asks a kid with a PIN for it"):
         machine.succeed(kid_pin("lia", "pictures", "9137"))
         restart_greeter()
-        # Tiles: ana, ben, lia.
-        for _ in range(2):
-            machine.send_key("right")
-            machine.sleep(1)
-        machine.send_key("ret")
+        select_kid("lia")
         machine.sleep(2)
         machine.screenshot("kid-pin-pictures")
         # Keys type the place of each picture.
@@ -563,10 +566,7 @@ pkgs.testers.runNixOSTest {
         machine.succeed("greetd-try lia 4321")
         # The screen a kid uses, which the older kids' shelf starts.
         restart_greeter()
-        for _ in range(2):
-            machine.send_key("right")
-            machine.sleep(1)
-        machine.send_key("ret")
+        select_kid("lia")
         machine.sleep(2)
         machine.send_chars("4321\n")
         wait_for_ready("zoomies-launcher", "lia")
@@ -585,12 +585,7 @@ pkgs.testers.runNixOSTest {
 
     with subtest("an older kid gets the desktop"):
         restart_greeter()
-        # Tiles: ana, ben, lia, then the kids added above.
-        for _ in range(4):
-            machine.send_key("right")
-            machine.sleep(1)
-        machine.screenshot("greeter-more-kids")
-        machine.send_key("ret")
+        select_kid("max")
         machine.wait_until_succeeds("pgrep -u max xfce4-session", timeout=60)
         find_window("^Zoomies shelf$")
         find_window("^Zip$")
@@ -723,9 +718,7 @@ pkgs.testers.runNixOSTest {
         log_out("max")
         policy = machine.succeed("cat /var/lib/zoomies/policy.json")
         for broken in ('{"kids": {"ben": {"schedule": []}}}', "{broken"):
-            machine.send_key("right")
-            machine.sleep(1)
-            machine.send_key("ret")
+            select_kid("ben")
             wait_for_ready("zoomies-launcher", "ben")
             machine.succeed(f"echo '{broken}' > /var/lib/zoomies/policy.json")
             machine.wait_until_fails("pgrep -u ben cage", timeout=60)
@@ -736,9 +729,7 @@ pkgs.testers.runNixOSTest {
             machine.wait_until_succeeds("zoomies-time status | grep -q '^ben: ok'")
 
     with subtest("screen time fails closed when it cannot be saved"):
-        machine.send_key("right")
-        machine.sleep(1)
-        machine.send_key("ret")
+        select_kid("ben")
         wait_for_ready("zoomies-launcher", "ben")
         machine.succeed("chattr +i /var/lib/zoomies")
         machine.wait_until_fails("pgrep -u ben cage", timeout=90)
