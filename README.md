@@ -41,6 +41,8 @@ A screen full of big tiles, one per game, and nothing else to get lost in.
 - Games to race, jump, paint and learn: SuperTuxKart, SuperTux, Extreme Tux
   Racer, Neverball, Pingus, Tux Paint and GCompris, which alone brings more
   than a hundred activities for letters, numbers and logic.
+- Try the Tux table in Pinball, break bricks in KBreakOut or match
+  colors in Klickety.
 - TurboWarp, to make their own games and stories with Scratch blocks.
 - No internet, unless you open it for them.
 - Nothing to break: apart from saved games, the computer forgets what a
@@ -58,7 +60,8 @@ kept.
 - Write stories, make tables and slideshows (LibreOffice), paint (Krita),
   record sounds (Audacity), learn to type (KTouch), learn about countries
   (KGeography) and explore the sky (Stellarium).
-- The same games as the little ones.
+- All the games for little kids, plus KBlocks for falling blocks and
+  KNetWalk for network puzzles.
 - The web, with Firefox, through a family filter that keeps adult and
   dangerous sites away.
 

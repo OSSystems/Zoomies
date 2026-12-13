@@ -9,6 +9,7 @@ let
   cfg = config.zoomies;
   fixGame = import ./games.nix { inherit lib pkgs; };
   gamePaths = map (game: toString (fixGame game));
+  olderGames = lib.optionals cfg.older.enable cfg.older.games;
 
   profile =
     { name, ... }:
@@ -42,7 +43,7 @@ let
       };
     };
 
-  kid = {
+  kid = { config, ... }: {
     imports = [ profile ];
     options = {
       dailyMinutes = lib.mkOption {
@@ -54,8 +55,8 @@ let
         type = lib.types.nullOr lib.types.ints.positive;
       };
       games = lib.mkOption {
-        default = cfg.games;
-        defaultText = lib.literalExpression "config.zoomies.games";
+        default = if config.kind == "older" then cfg.older.games else cfg.games;
+        defaultText = lib.literalExpression "the default games for this kind of kid";
         description = "Games on this kid's home screen.";
         type = lib.types.listOf lib.types.package;
       };
@@ -113,6 +114,7 @@ in
       etc."zoomies/config.json".text = builtins.toJSON {
         assets = "${cfg.package}/share/zoomies";
         defaultGames = gamePaths cfg.games;
+        defaultOlderGames = gamePaths olderGames;
         desktopSession = if cfg.desktopSessions == { } then null else cfg.sessions.desktop;
         desktopShare =
           if cfg.desktopSessions == { } then
@@ -153,7 +155,7 @@ in
         warningSound = "${pkgs.sound-theme-freedesktop}/share/sounds/freedesktop/stereo/alarm-clock-elapsed.oga";
       };
       systemPackages = map fixGame (
-        lib.unique (cfg.games ++ lib.concatMap (k: k.games) (lib.attrValues cfg.kids))
+        lib.unique (cfg.games ++ olderGames ++ lib.concatMap (k: k.games) (lib.attrValues cfg.kids))
       );
     };
     hardware.graphics.enable = true;
@@ -224,7 +226,10 @@ in
       default = with pkgs; [
         extremetuxracer
         gcompris
+        kdePackages.kbreakout
+        kdePackages.klickety
         neverball
+        pinball
         pingus
         supertux
         supertuxkart
