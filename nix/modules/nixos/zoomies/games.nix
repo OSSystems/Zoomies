@@ -4,13 +4,13 @@
 { lib, pkgs }:
 
 let
-  entry =
-    pkg: name: desktopName: icon:
+  neverballEntry =
+    pkg: name: desktopName:
     pkgs.makeDesktopItem {
       inherit desktopName name;
       categories = [ "Game" ];
       exec = "${pkg}/bin/${name}";
-      icon = "${pkg}/${icon}";
+      icon = "${pkg}/share/neverball/data/icon/${name}.png";
     };
 
   withEntries =
@@ -51,8 +51,8 @@ let
         });
       in
       withEntries fullscreen [
-        (entry fullscreen "neverball" "Neverball" "share/neverball/data/icon/neverball.png")
-        (entry fullscreen "neverputt" "Neverputt" "share/neverball/data/icon/neverputt.png")
+        (neverballEntry fullscreen "neverball" "Neverball")
+        (neverballEntry fullscreen "neverputt" "Neverputt")
       ];
     tuxpaint = pkg: withIcon pkg "tuxpaint.desktop" "share/tuxpaint/images/tuxpaint-icon.svg";
   };
