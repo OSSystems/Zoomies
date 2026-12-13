@@ -72,10 +72,13 @@ def load_config():
     for profile in load_profiles()["kids"]:
         if profile["user"] in declared:
             continue
+        games = config.get("defaultGames", [])
+        if profile.get("kind") == "older":
+            games = config.get("defaultOlderGames", games)
         kid = {
             "dailyMinutes": None,
             "declared": False,
-            "games": config.get("defaultGames", []),
+            "games": games,
             "hours": None,
         }
         kid.update(profile)

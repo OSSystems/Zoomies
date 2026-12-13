@@ -182,6 +182,12 @@ in
       description = "Offer older kid profiles with a desktop and filtered web.";
       type = lib.types.bool;
     };
+    games = lib.mkOption {
+      default = cfg.games;
+      defaultText = lib.literalExpression "config.zoomies.games";
+      description = "Games for older kids unless their profile picks others.";
+      type = lib.types.listOf lib.types.package;
+    };
     hiddenApps = lib.mkOption {
       # LibreOffice ships a tile per component; these few only confuse kids.
       default = [
