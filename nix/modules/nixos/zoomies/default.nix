@@ -226,7 +226,10 @@ in
       default = with pkgs; [
         extremetuxracer
         gcompris
+        kdePackages.kbreakout
+        kdePackages.klickety
         neverball
+        pinball
         pingus
         supertux
         supertuxkart

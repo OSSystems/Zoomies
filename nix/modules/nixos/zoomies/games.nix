@@ -45,11 +45,32 @@ let
     };
 
   fixups = {
+    klickety =
+      pkg:
+      pkgs.symlinkJoin {
+        inherit (pkg) meta name;
+        paths = [ pkg ];
+        postBuild = "rm $out/share/applications/org.kde.ksame.desktop";
+      };
     neverball =
       pkg:
       withEntries pkg [
         (neverballEntry pkg "neverball" "Neverball")
         (neverballEntry pkg "neverputt" "Neverputt")
+      ];
+    pinball =
+      pkg:
+      withEntries pkg [
+        (gameLauncher {
+          command = ''PINBALL_TABLE=tux ${pkg}/bin/pinball --size "$w" "$h"'';
+          desktopName = "Pinball";
+          fixedSize = {
+            height = 480;
+            width = 640;
+          };
+          icon = ./pinball.svg;
+          name = "pinball";
+        })
       ];
     tuxpaint = pkg: withIcon pkg "tuxpaint.desktop" "share/tuxpaint/images/tuxpaint-icon.svg";
   };

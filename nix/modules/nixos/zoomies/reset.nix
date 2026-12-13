@@ -36,10 +36,15 @@ in
     };
     keep = lib.mkOption {
       default = [
+        ".config/emilia"
         ".config/gcompris-qt"
+        ".config/kbreakoutrc"
+        ".config/klicketyrc"
         ".config/supertuxkart"
         ".etr"
         ".local/share/GCompris"
+        ".local/share/kbreakout"
+        ".local/share/klickety"
         ".local/share/supertux2"
         ".local/share/supertuxkart"
         ".neverball"
