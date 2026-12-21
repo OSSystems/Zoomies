@@ -1,5 +1,6 @@
 import datetime
 import unittest
+from unittest.mock import patch
 
 from zoomies_shell import state
 
@@ -30,6 +31,21 @@ SCHOOL = day(("07:00", "07:30"), ("17:00", "19:30"), minutes=60)
 WEEKEND = day(("09:00", "12:00"), ("14:00", "20:00"), minutes=180)
 WEEK = [SCHOOL] * 5 + [WEEKEND, None]
 KID = {"user": "ana", "kind": "little"}
+
+
+class Games(unittest.TestCase):
+    def test_panel_profiles_use_the_games_for_their_kind(self):
+        config = {
+            "defaultGames": ["pinball"],
+            "defaultOlderGames": ["pinball", "kblocks"],
+            "kids": [{"user": "lia", "kind": "older", "games": []}],
+        }
+        profiles = {"kids": [KID, {"user": "ben", "kind": "older"}, {"user": "lia", "kind": "older"}]}
+        with patch.object(state, "read_json", side_effect=[config, profiles]):
+            kids = state.kids_by_user()
+        self.assertEqual(kids["ana"]["games"], ["pinball"])
+        self.assertEqual(kids["ben"]["games"], ["pinball", "kblocks"])
+        self.assertEqual(kids["lia"]["games"], [])
 
 
 class Blocks(unittest.TestCase):

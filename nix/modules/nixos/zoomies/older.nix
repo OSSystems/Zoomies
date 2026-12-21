@@ -99,6 +99,12 @@ in
         };
         zoomies.sessions.older =
           let
+            gameSettings = pkgs.runCommand "zoomies-game-settings" { } ''
+              mkdir "$out"
+              for game in kblocks klickety knetwalk; do
+                printf '[MainWindow]\nMenuBar=Disabled\n' > "$out/''${game}rc"
+              done
+            '';
             desktop = pkgs.writeShellApplication {
               name = "zoomies-older-desktop";
               runtimeInputs = [
@@ -108,6 +114,7 @@ in
                 pkgs.xrandr
               ];
               text = ''
+                export XDG_CONFIG_DIRS="${gameSettings}:''${XDG_CONFIG_DIRS:-/etc/xdg}"
                 wallpaper=${older.wallpaper}
                 ${builtins.readFile ./older-desktop.sh}
               '';
@@ -181,6 +188,15 @@ in
       default = true;
       description = "Offer older kid profiles with a desktop and filtered web.";
       type = lib.types.bool;
+    };
+    games = lib.mkOption {
+      default = cfg.games ++ [
+        pkgs.kdePackages.kblocks
+        pkgs.kdePackages.knetwalk
+      ];
+      defaultText = lib.literalExpression "zoomies.games plus KBlocks and KNetWalk";
+      description = "Games for older kids unless their profile picks others.";
+      type = lib.types.listOf lib.types.package;
     };
     hiddenApps = lib.mkOption {
       # LibreOffice ships a tile per component; these few only confuse kids.
