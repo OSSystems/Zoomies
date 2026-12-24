@@ -141,7 +141,7 @@ the image's own boot files in QEMU's Pi 3 emulation and runs an update.
 ## Updates
 
 An installed Zoomies, on a PC or a Pi, updates itself from this repository's
-`main` branch. It checks ten minutes after each boot, and every night at
+`stable` branch, which holds the last published release. It checks ten minutes after each boot, and every night at
 04:40 if it is on, whenever it has a network. The update downloads and builds
 in the background, at the lowest priority, so games keep running smoothly.
 The new system starts at the next boot, never in the middle of a session.
@@ -150,8 +150,7 @@ free disk space.
 
 ## Make a release
 
-The images are built only for releases. Push a `vMAJOR.MINOR.PATCH` tag on
-`main`:
+The images are built only for releases. Push a `vMAJOR.MINOR.PATCH` tag:
 
 ```sh
 git tag -a v1.0.0 -m "Zoomies v1.0.0"
@@ -163,6 +162,21 @@ ISO and the Raspberry Pi image, uploads them to the release bucket and
 opens a draft release that links to them, with their `SHA256SUMS`. Read it
 over and publish it. The images go to a bucket because GitHub caps release
 files at 2 GiB, and the ISO alone is larger.
+
+Installed machines get the release once `stable` moves to it. After you
+publish it, move the branch:
+
+```sh
+git push origin 'v1.0.0^{commit}:refs/heads/stable'
+```
+
+Never force this push: machines would go back to an older system. For an
+urgent fix while `main` holds unreleased work, branch from `stable`, tag the
+fix there, and merge it back to `main`.
+
+Systems installed from the v1.0.0 and v1.1.0 images name no branch, so they
+follow the repository's default branch until their first update. Keep
+`stable` as the default branch on GitHub for them.
 
 The workflow runs in the `release` environment, which only `v*` tags may
 use. To set it up for a Cloudflare R2 bucket, or to rotate its key, run with

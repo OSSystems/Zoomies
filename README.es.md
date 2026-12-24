@@ -46,8 +46,8 @@ perderse.
 - TurboWarp, para crear sus propios juegos e historias con los bloques de
   Scratch.
 - Sin internet, a menos que tú lo abras.
-- Nada que romper: salvo las partidas guardadas, el ordenador olvida lo que
-  un niño pequeño cambió cada vez que se enciende.
+- Nada que romper: salvo las partidas guardadas y los proyectos de Scratch,
+  el ordenador olvida lo que un niño pequeño cambió cada vez que se enciende.
 
 ### Niños mayores: un escritorio para estudiar y jugar
 
