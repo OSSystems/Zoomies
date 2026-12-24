@@ -740,7 +740,7 @@ pkgs.testers.runNixOSTest {
     with subtest("little kids' homes are reset at boot, older kids' are kept"):
         machine.succeed(
             "runuser -u ana -- sh -c 'mkdir -p ~/.pingus ~/Downloads"
-            " && touch ~/.pingus/save ~/Downloads/junk ~/junk'"
+            " && touch ~/.pingus/save ~/Downloads/junk ~/Downloads/project.sb3 ~/junk'"
         )
         machine.succeed("runuser -u zoe -- touch /home/zoe/junk")
         machine.succeed("runuser -u max -- touch /home/max/homework.odt")
@@ -749,7 +749,8 @@ pkgs.testers.runNixOSTest {
         machine.wait_for_unit("zoomies-reset-homes.service")
         machine.succeed("test -e /home/ana/.pingus/save")
         machine.fail("test -e /home/ana/junk")
-        machine.fail("test -e /home/ana/Downloads")
+        machine.fail("test -e /home/ana/Downloads/junk")
+        machine.succeed("test -e /home/ana/Downloads/project.sb3")
         machine.fail("test -e /home/zoe/junk")
         machine.succeed("test -e /home/max/homework.odt")
 
