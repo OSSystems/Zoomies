@@ -137,6 +137,10 @@ let
       qemu.options = [
         "-vga none"
         "-device virtio-vga"
+        # Something to turn the volume of.
+        "-audiodev none,id=speaker"
+        "-device intel-hda"
+        "-device hda-output,audiodev=speaker"
       ];
     };
     zoomies = {

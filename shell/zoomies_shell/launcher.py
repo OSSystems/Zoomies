@@ -11,7 +11,7 @@ import signal
 import subprocess
 import sys
 
-from . import apps, kid_pin, pin_change, state, ui
+from . import apps, kid_pin, pin_change, state, ui, volume
 from .i18n import _
 from .ui import GLib, Gtk
 from gi.repository import Gio, Pango
@@ -62,7 +62,6 @@ class Launcher(Gtk.ApplicationWindow):
             # Room for the focus ring, which the scroller would clip.
             margin_top=14,
             margin_bottom=14,
-            halign=Gtk.Align.CENTER,
             valign=Gtk.Align.CENTER,
             row_homogeneous=True,
             column_homogeneous=True,
@@ -78,7 +77,13 @@ class Launcher(Gtk.ApplicationWindow):
             self.grid.attach(empty, 0, 0, 1, 1)
         for index, info in enumerate(games):
             self.grid.attach(self._tile(info), index % columns, index // columns, 1, 1)
-        scroller = ui.scroller(self.grid, vexpand=True)
+        # Centred between two spacers: aligned to the centre, the grid's height
+        # is worked out for the whole window's width, where a long name takes
+        # one line, and its second line is then cut off.
+        row = Gtk.Box()
+        for widget in (Gtk.Box(hexpand=True), self.grid, Gtk.Box(hexpand=True)):
+            row.append(widget)
+        scroller = ui.scroller(row, vexpand=True)
         page.append(scroller)
 
         bottom = Gtk.Box(spacing=16)
@@ -100,6 +105,13 @@ class Launcher(Gtk.ApplicationWindow):
             pin.set_tooltip_text(_("My PIN"))
             pin.connect("clicked", lambda *_args: self.change_pin())
             bottom.append(pin)
+        # Shows once the sound server says there is something to hear with.
+        self.volume = None
+        self.volume_button = ui.big_button(None, "subtle", volume.emoji(volume.STEPS))
+        self.volume_button.set_tooltip_text(_("Volume"))
+        self.volume_button.set_visible(False)
+        self.volume_button.connect("clicked", lambda *_args: self.change_volume())
+        bottom.append(self.volume_button)
         switch = ui.big_button(_("Switch player"), "subtle", "👋")
         switch.connect(
             "clicked",
@@ -116,6 +128,7 @@ class Launcher(Gtk.ApplicationWindow):
             enabled=lambda: not self.running(),
         )
 
+        volume.wait(self.show_volume)
         self.refresh()
         GLib.timeout_add_seconds(5, self.refresh)
         ui.when_ready(self, "zoomies-launcher")
@@ -223,11 +236,23 @@ class Launcher(Gtk.ApplicationWindow):
         self.overlay.show(change)
         change.grab_focus()
 
+    def change_volume(self):
+        card = ui.VolumeCard(self.volume, self.show_volume, self.overlay.close)
+        self.overlay.show(card)
+        card.louder.grab_focus()
+
+    def show_volume(self, level):
+        self.volume = level
+        self.volume_button.set_visible(level is not None)
+        if level is not None:
+            self.volume_button.get_child().get_first_child().set_label(volume.emoji(level))
+
     def leave(self):
         self.stop_game()
         self.overlay.fade_to_sky(self.get_application().quit)
 
     def refresh(self):
+        volume.read(self.show_volume)
         left = state.time_left(state.read_status().get(self.kid["user"]))
         self.time_left.set_visible(left is not None)
         if left is not None:

@@ -45,6 +45,8 @@ perderse.
   solo trae más de cien actividades con letras, números y lógica.
 - TurboWarp, para crear sus propios juegos e historias con los bloques de
   Scratch.
+- Un botón de volumen, y las teclas de volumen del teclado, incluso dentro
+  de un juego.
 - Sin internet, a menos que tú lo abras.
 - Nada que romper: salvo las partidas guardadas y los proyectos de Scratch,
   el ordenador olvida lo que un niño pequeño cambió cada vez que se enciende.

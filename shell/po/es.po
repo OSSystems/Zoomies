@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: zoomies\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-13 12:32-0300\n"
+"POT-Creation-Date: 2026-12-28 09:30-0300\n"
 "PO-Revision-Date: 2026-11-15 00:00-0300\n"
 "Last-Translator: Zoomies\n"
 "Language-Team: Spanish\n"
@@ -237,6 +237,9 @@ msgstr "¡Elige un juego!"
 
 msgid "My PIN"
 msgstr "Mi PIN"
+
+msgid "Volume"
+msgstr "Volumen"
 
 msgid "Switch player"
 msgstr "Cambiar de jugador"
@@ -559,6 +562,12 @@ msgstr "Juegos"
 
 msgid "No"
 msgstr "No"
+
+msgid "Quieter"
+msgstr "Más bajo"
+
+msgid "Louder"
+msgstr "Más alto"
 
 msgid "Press Alt+F4 to close the game and go back"
 msgstr "Pulsa Alt+F4 para cerrar el juego y volver"

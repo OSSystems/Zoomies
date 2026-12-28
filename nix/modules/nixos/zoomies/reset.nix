@@ -49,6 +49,8 @@ in
         ".local/share/klickety"
         ".local/share/supertux2"
         ".local/share/supertuxkart"
+        # How loud the kid left it.
+        ".local/state/wireplumber"
         ".neverball"
         ".pingus"
         ".tuxpaint"

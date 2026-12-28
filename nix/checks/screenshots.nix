@@ -33,6 +33,10 @@ pkgs.testers.runNixOSTest {
       qemu.options = [
         "-vga none"
         "-device virtio-vga"
+        # The volume button only shows when there is sound.
+        "-audiodev none,id=speaker"
+        "-device intel-hda"
+        "-device hda-output,audiodev=speaker"
       ];
     };
     zoomies = {

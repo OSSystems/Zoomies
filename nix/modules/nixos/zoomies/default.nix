@@ -192,6 +192,7 @@ in
     ./remote-access.nix
     ./reset.nix
     ./screen-time.nix
+    ./volume.nix
   ];
   options.zoomies = {
     desktopSessions = lib.mkOption {
