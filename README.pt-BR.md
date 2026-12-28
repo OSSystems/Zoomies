@@ -33,11 +33,12 @@ de cada criança ficam separados.
 
 ### Crianças pequenas: só os jogos
 
-Uma tela cheia de botões grandes, um para cada jogo, e mais nada em que se
-perder.
+Um céu de ilhas flutuantes, uma para cada tipo de jogo, e mais nada em que se
+perder. O Zip voa até a ilha que a criança escolhe, e os jogos dela aparecem
+como botões grandes.
 
 <p align="center">
-  <img src="assets/screenshots/pt-BR/games.png" alt="A tela das crianças pequenas: botões grandes com os jogos" width="720">
+  <img src="assets/screenshots/pt-BR/games.png" alt="A tela das crianças pequenas: ilhas flutuantes com os jogos, e o Zip em uma delas" width="720">
 </p>
 
 - Jogos para correr, pular, pintar e aprender: SuperTuxKart, SuperTux,
