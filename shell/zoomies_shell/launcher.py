@@ -28,6 +28,29 @@ def games_for(kid):
     return apps.entries(kid["games"])
 
 
+def tiles(buttons, columns):
+    """The tiles in a grid that scrolls when it is too tall, and the first."""
+    grid = Gtk.Grid(
+        row_spacing=28,
+        column_spacing=28,
+        # Room for the focus ring, which the scroller would clip.
+        margin_top=14,
+        margin_bottom=14,
+        valign=Gtk.Align.CENTER,
+        row_homogeneous=True,
+        column_homogeneous=True,
+    )
+    for index, button in enumerate(buttons):
+        grid.attach(button, index % columns, index // columns, 1, 1)
+    # Centred between two spacers: aligned to the centre, the grid's height
+    # is worked out for the whole window's width, where a long name takes
+    # one line, and its second line is then cut off.
+    row = Gtk.Box()
+    for widget in (Gtk.Box(hexpand=True), grid, Gtk.Box(hexpand=True)):
+        row.append(widget)
+    return ui.scroller(row, vexpand=True), buttons[0]
+
+
 class Launcher(Gtk.ApplicationWindow):
     def __init__(self, app, config, kid):
         super().__init__(application=app, title="Zoomies")
@@ -56,35 +79,18 @@ class Launcher(Gtk.ApplicationWindow):
         top.append(ui.clock())
         page.append(top)
 
-        self.grid = Gtk.Grid(
-            row_spacing=28,
-            column_spacing=28,
-            # Room for the focus ring, which the scroller would clip.
-            margin_top=14,
-            margin_bottom=14,
-            valign=Gtk.Align.CENTER,
-            row_homogeneous=True,
-            column_homogeneous=True,
-        )
         games = games_for(kid)
-        columns = 4 if len(games) > 6 else 3 if len(games) > 4 else max(1, len(games))
-        if not games:
-            empty = Gtk.Label(
+        if games:
+            columns = 4 if len(games) > 6 else 3 if len(games) > 4 else len(games)
+            home, first = tiles([self._tile(info) for info in games], columns)
+        else:
+            home = first = Gtk.Label(
                 label=_("No games here yet.\nAsk a grown-up to add some!"),
                 justify=Gtk.Justification.CENTER,
+                vexpand=True,
                 css_classes=["dialog-title"],
             )
-            self.grid.attach(empty, 0, 0, 1, 1)
-        for index, info in enumerate(games):
-            self.grid.attach(self._tile(info), index % columns, index // columns, 1, 1)
-        # Centred between two spacers: aligned to the centre, the grid's height
-        # is worked out for the whole window's width, where a long name takes
-        # one line, and its second line is then cut off.
-        row = Gtk.Box()
-        for widget in (Gtk.Box(hexpand=True), self.grid, Gtk.Box(hexpand=True)):
-            row.append(widget)
-        scroller = ui.scroller(row, vexpand=True)
-        page.append(scroller)
+        page.append(home)
 
         bottom = Gtk.Box(spacing=16)
         self.zip = ui.Mascot(config, 88)
@@ -132,9 +138,7 @@ class Launcher(Gtk.ApplicationWindow):
         self.refresh()
         GLib.timeout_add_seconds(5, self.refresh)
         ui.when_ready(self, "zoomies-launcher")
-        first = self.grid.get_child_at(0, 0)
-        if first:
-            first.grab_focus()
+        first.grab_focus()
 
     def _tile(self, info):
         button = Gtk.Button()
