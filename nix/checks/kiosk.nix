@@ -799,8 +799,36 @@ pkgs.testers.runNixOSTest {
         write_state("policy", policy)
         online(machine, "max")
 
-    with subtest("rules that cannot be read end a running session"):
+    with subtest("Zip flies between the islands and their games start"):
         log_out("max")
+        select_kid("ben")
+        wait_for_ready("zoomies-launcher", "ben")
+        machine.sleep(2)
+        machine.screenshot("map")
+        # From Arcade to Puzzles, and there to the second game.
+        machine.send_key("right")
+        machine.sleep(2)
+        machine.send_key("ret")
+        machine.sleep(2)
+        machine.screenshot("map-island")
+        machine.send_key("right")
+        machine.send_key("ret")
+        machine.wait_until_succeeds("pgrep -u ben -f zoomies-test-puzzle-two")
+        machine.succeed("pkill -u ben -f zoomies-test-puzzle-two")
+        machine.sleep(2)
+        # Escape goes back to the islands, where the arrows work again.
+        machine.send_key("esc")
+        machine.sleep(1)
+        machine.send_key("left")
+        machine.sleep(2)
+        machine.send_key("ret")
+        machine.sleep(2)
+        machine.send_key("ret")
+        machine.wait_until_succeeds("pgrep -u ben -f zoomies-test-arcade")
+        machine.succeed("pkill -u ben -f zoomies-test-arcade")
+        log_out("ben")
+
+    with subtest("rules that cannot be read end a running session"):
         policy = machine.succeed("cat /var/lib/zoomies/policy.json")
         for broken in ('{"kids": {"ben": {"schedule": []}}}', "{broken"):
             select_kid("ben")
