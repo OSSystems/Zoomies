@@ -20,6 +20,29 @@ def pixbuf(data, width=-1, height=-1):
     return GdkPixbuf.Pixbuf.new_from_stream_at_scale(stream, width, height, keep, None)
 
 
+def layers(path, name):
+    """The SVG without the element of that id, and with nothing else."""
+    tree = ET.parse(path)
+    root = tree.getroot()
+    part = next(element for element in root if element.get("id") == name)
+    root.remove(part)
+    rest = ET.tostring(root)
+    for element in list(root):
+        if element.tag != f"{{{SVG}}}defs":
+            root.remove(element)
+    root.append(part)
+    return rest, ET.tostring(root)
+
+
+def without(tree, fill):
+    """The SVG tree, its elements of that colour removed."""
+    for element in list(tree.iter()):
+        for child in list(element):
+            if child.get("fill") == fill:
+                element.remove(child)
+    return tree
+
+
 def svg_frames(path):
     """The SVG once per frame of its <animate> and translating
     <animateTransform> loops.

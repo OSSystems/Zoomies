@@ -11,8 +11,9 @@ import signal
 import subprocess
 import sys
 
-from . import apps, kid_pin, pin_change, state, ui, volume
+from . import apps, art, islands, kid_pin, pin_change, state, ui, volume
 from .i18n import _
+from .island_map import IslandMap
 from .ui import GLib, Gtk
 from gi.repository import Gio, Pango
 
@@ -28,6 +29,10 @@ def games_for(kid):
     return apps.entries(kid["games"])
 
 
+def entry_name(info):
+    return os.path.basename(info.get_filename()).removesuffix(".desktop")
+
+
 def tiles(buttons, columns):
     """The tiles in a grid that scrolls when it is too tall, and the first."""
     grid = Gtk.Grid(
@@ -36,6 +41,8 @@ def tiles(buttons, columns):
         # Room for the focus ring, which the scroller would clip.
         margin_top=14,
         margin_bottom=14,
+        margin_start=14,
+        margin_end=14,
         valign=Gtk.Align.CENTER,
         row_homogeneous=True,
         column_homogeneous=True,
@@ -80,7 +87,11 @@ class Launcher(Gtk.ApplicationWindow):
         page.append(top)
 
         games = games_for(kid)
-        if games:
+        groups = islands.group([(entry_name(info), info.get_categories(), info) for info in games])
+        self.map = IslandMap(config, groups, self._cards, self.say) if groups else None
+        if self.map is not None:
+            home = first = self.map
+        elif games:
             columns = 4 if len(games) > 6 else 3 if len(games) > 4 else len(games)
             home, first = tiles([self._tile(info) for info in games], columns)
         else:
@@ -93,10 +104,13 @@ class Launcher(Gtk.ApplicationWindow):
         page.append(home)
 
         bottom = Gtk.Box(spacing=16)
-        self.zip = ui.Mascot(config, 88)
-        bottom.append(self.zip)
+        # On the map Zip flies between the islands instead.
+        self.zip = self.map
+        if self.zip is None:
+            self.zip = ui.Mascot(config, 88)
+            bottom.append(self.zip)
         self.bubble = Gtk.Label(
-            label=_("Pick a game!"),
+            label=_("Pick a game!") if self.map is None else _("Pick an island!"),
             xalign=0,
             hexpand=True,
             valign=Gtk.Align.CENTER,
@@ -129,10 +143,14 @@ class Launcher(Gtk.ApplicationWindow):
 
         self.gamepad = ui.Gamepad(
             self,
-            on_back=self.overlay.close,
+            on_back=self.back,
             on_home=self.stop_game,
             enabled=lambda: not self.running(),
         )
+
+        keys = Gtk.EventControllerKey()
+        keys.connect("key-pressed", self._key)
+        self.add_controller(keys)
 
         volume.wait(self.show_volume)
         self.refresh()
@@ -140,11 +158,36 @@ class Launcher(Gtk.ApplicationWindow):
         ui.when_ready(self, "zoomies-launcher")
         first.grab_focus()
 
-    def _tile(self, info):
-        button = Gtk.Button()
-        button.add_css_class("game-tile")
-        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
-        image = Gtk.Image(pixel_size=128)
+    def say(self, text):
+        self.bubble.set_label(text)
+
+    def back(self):
+        """Closes the dialog, or else the island, that is open."""
+        if self.overlay.open:
+            self.overlay.close()
+            return True
+        return self.map is not None and self.map.close()
+
+    def _key(self, _controller, keyval, _code, _modifiers):
+        return keyval == ui.Gdk.KEY_Escape and self.back()
+
+    def _cards(self, games, columns, width, height):
+        """An island's games as tiles with covers, sized so that one row of
+        them fits in that room."""
+        columns = min(columns, len(games))
+        # Less the grid's margins and the scrollbar, and less what a tile puts
+        # around its cover, with a name that takes two lines.
+        cover = min((width - 64 - 28 * (columns - 1)) / columns - 28, (height - 150) * 4 / 3, 280)
+        return tiles([self._tile(info, max(120, round(cover))) for info in games], columns)
+
+    def _picture(self, info, cover):
+        """The game's cover at that width, or without one its icon."""
+        path = os.path.join(self.config.get("assets", ""), "covers", f"{entry_name(info)}.svg")
+        if cover is not None and os.path.exists(path):
+            with open(path, "rb") as f:
+                texture = ui.Gdk.Texture.new_for_pixbuf(art.pixbuf(f.read(), cover))
+            return Gtk.Picture(paintable=texture, can_shrink=False, halign=Gtk.Align.CENTER, valign=Gtk.Align.CENTER)
+        image = Gtk.Image(pixel_size=128 if cover is None else round(cover * 3 / 4))
         icon = info.get_icon()
         theme = Gtk.IconTheme.get_for_display(ui.Gdk.Display.get_default())
         # A themed name nobody ships would show the broken-image icon.
@@ -152,7 +195,15 @@ class Launcher(Gtk.ApplicationWindow):
             image.set_from_icon_name("applications-games")
         else:
             image.set_from_gicon(icon)
-        box.append(image)
+        return image
+
+    def _tile(self, info, cover=None):
+        button = Gtk.Button()
+        button.add_css_class("game-tile")
+        if cover is not None:
+            button.add_css_class("covered")
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
+        box.append(self._picture(info, cover))
         name = Gtk.Label(
             label=info.get_name(),
             wrap=True,
