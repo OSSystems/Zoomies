@@ -16,7 +16,7 @@ import subprocess
 import sys
 import time
 
-from . import internet, state
+from . import internet, session, state
 from .i18n import _, ngettext
 
 TICK = 5
@@ -37,18 +37,8 @@ def user_state(user):
 
 
 def as_user(user, *command):
-    uid = pwd.getpwnam(user).pw_uid
     subprocess.Popen(
-        [
-            "runuser",
-            "-u",
-            user,
-            "--",
-            "env",
-            f"XDG_RUNTIME_DIR=/run/user/{uid}",
-            f"DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/{uid}/bus",
-            *command,
-        ],
+        session.command(user, *command),
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
     )
