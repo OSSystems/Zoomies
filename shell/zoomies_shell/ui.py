@@ -7,7 +7,7 @@ import sys
 
 import gi
 
-from . import art, kid_pin, state
+from . import art, kid_pin, state, volume
 from .i18n import N_, _
 
 gi.require_version("Gdk", "4.0")
@@ -537,6 +537,76 @@ class Overlay(Gtk.Overlay):
         box.append(row)
         self.show(box)
         no.grab_focus()
+
+
+class VolumeCard(Gtk.Box):
+    """Louder and quieter with big buttons, for the overlay. It follows the
+    volume keys too, and calls on_level with each level it learns."""
+
+    FOLLOW_MS = 500
+
+    def __init__(self, level, on_level, on_done):
+        super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=24)
+        self.on_level = on_level
+        self.face = Gtk.Label(css_classes=["dialog-title", "volume-face"])
+        self.append(self.face)
+        row = Gtk.Box(spacing=24, halign=Gtk.Align.CENTER)
+        quieter = big_button("−", "volume-key")
+        quieter.set_tooltip_text(_("Quieter"))
+        quieter.connect("clicked", lambda *_args: self._change(-1))
+        self.louder = big_button("+", "volume-key")
+        self.louder.set_tooltip_text(_("Louder"))
+        self.louder.connect("clicked", lambda *_args: self._change(1))
+        bars = Gtk.Box(spacing=8, valign=Gtk.Align.CENTER)
+        self.bars = []
+        for index in range(volume.STEPS):
+            bar = Gtk.Box(valign=Gtk.Align.END, css_classes=["volume-bar"])
+            bar.set_size_request(20, 24 + 7 * index)
+            bars.append(bar)
+            self.bars.append(bar)
+        for key in (quieter, self.louder):
+            key.get_child().set_halign(Gtk.Align.CENTER)
+        for widget in (quieter, bars, self.louder):
+            row.append(widget)
+        self.append(row)
+        done = big_button(_("Done"), "yes", "✔")
+        done.set_halign(Gtk.Align.CENTER)
+        done.connect("clicked", lambda *_args: on_done())
+        self.append(done)
+        self.timer = None
+        self.connect("map", self._follow)
+        self.connect("unmap", self._stop)
+        self._show(level)
+
+    def _change(self, steps):
+        def changed(level):
+            self._show(level)
+            play("audio-volume-change")
+
+        volume.change(steps, changed)
+
+    def _show(self, level):
+        if level is None:
+            return
+        self.face.set_label(volume.emoji(level))
+        for index, bar in enumerate(self.bars):
+            if index < level:
+                bar.add_css_class("on")
+            else:
+                bar.remove_css_class("on")
+        self.on_level(level)
+
+    def _follow(self, *_args):
+        def follow():
+            volume.read(self._show)
+            return GLib.SOURCE_CONTINUE
+
+        self.timer = GLib.timeout_add(self.FOLLOW_MS, follow)
+
+    def _stop(self, *_args):
+        if self.timer is not None:
+            GLib.source_remove(self.timer)
+            self.timer = None
 
 
 class Gamepad:

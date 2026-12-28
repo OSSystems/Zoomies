@@ -14,7 +14,7 @@ import sys
 
 import gi
 
-from . import apps, art, kid_pin, state
+from . import apps, art, kid_pin, state, volume
 from .i18n import N_, _, ngettext
 
 gi.require_version("Gdk", "3.0")
@@ -309,6 +309,54 @@ class Ask(Popup):
         self.no.grab_focus()
 
 
+class VolumeCard(Popup):
+    """Louder and quieter; it follows the volume keys while it is open."""
+
+    FOLLOW_MS = 500
+
+    def __init__(self, shelf, on_level):
+        super().__init__(shelf, _("Volume"))
+        self.on_level = on_level
+        row = Gtk.Box(spacing=GAP, halign=Gtk.Align.CENTER)
+        self.keys = []
+        for text, tip, steps in (("−", _("Quieter"), -1), ("+", _("Louder"), 1)):
+            button = Gtk.Button(label=text, tooltip_text=tip, valign=Gtk.Align.CENTER)
+            button.get_style_context().add_class("volume-key")
+            button.connect("clicked", lambda _b, s=steps: volume.change(s, self.show_level))
+            self.keys.append(button)
+        bars = Gtk.Box(spacing=6, valign=Gtk.Align.CENTER)
+        self.bars = []
+        for index in range(volume.STEPS):
+            bar = Gtk.Box(valign=Gtk.Align.END)
+            bar.get_style_context().add_class("volume-bar")
+            bar.set_size_request(16, 16 + 5 * index)
+            bars.pack_start(bar, False, False, 0)
+            self.bars.append(bar)
+        for widget in (self.keys[0], bars, self.keys[1]):
+            row.pack_start(widget, False, False, 0)
+        self.card.pack_start(row, False, False, 0)
+        self.connect("map", lambda *_args: GLib.timeout_add(self.FOLLOW_MS, self._follow))
+
+    def _follow(self):
+        if not self.get_visible():
+            return GLib.SOURCE_REMOVE
+        volume.read(self.show_level)
+        return GLib.SOURCE_CONTINUE
+
+    def show_level(self, level):
+        for index, bar in enumerate(self.bars):
+            style = bar.get_style_context()
+            if index < (level or 0):
+                style.add_class("on")
+            else:
+                style.remove_class("on")
+        self.on_level(level)
+
+    def open_card(self):
+        super().open_card()
+        self.keys[1].grab_focus()
+
+
 class Running(Gtk.Button):
     """A running app on the shelf; the one in front shows its name too."""
 
@@ -434,6 +482,12 @@ class Shelf(Gtk.Window):
             pin = Gtk.Button(label="🔑", tooltip_text=_("My PIN"))
             pin.connect("clicked", lambda *_args: subprocess.Popen(["zoomies-change-pin"]))
             buttons.append(pin)
+        # Shows once the sound server says there is something to hear with.
+        self.volume_button = Gtk.Button(label=volume.emoji(volume.STEPS), tooltip_text=_("Volume"))
+        self.volume_button.set_no_show_all(True)
+        buttons.append(self.volume_button)
+        self.volume_card = VolumeCard(self, self._show_volume)
+        self.volume_button.connect("clicked", lambda *_args: self._ask(self.volume_card))
         switch = Gtk.Button(label="👋", tooltip_text=_("Switch player"))
         power = Gtk.Button(label="⏻", tooltip_text=_("Turn off"))
         for button in (*buttons, switch, power):
@@ -461,6 +515,7 @@ class Shelf(Gtk.Window):
         for window in self.screen.get_windows():
             self._opened(window)
 
+        volume.wait(self.volume_card.show_level)
         self.tick()
         GLib.timeout_add_seconds(5, self.tick)
 
@@ -575,6 +630,11 @@ class Shelf(Gtk.Window):
         else:
             self.panel.open_card()
 
+    def _show_volume(self, level):
+        self.volume_button.set_visible(level is not None)
+        if level is not None:
+            self.volume_button.set_label(volume.emoji(level))
+
     def _ask(self, popup):
         if not popup.just_closed():
             popup.open_card()
@@ -585,6 +645,7 @@ class Shelf(Gtk.Window):
         subprocess.Popen(["xfce4-session-logout", action])
 
     def tick(self):
+        volume.read(self.volume_card.show_level)
         self.clock.set_label(GLib.DateTime.new_now_local().format("%H:%M"))
         left = state.time_left(state.read_status().get(self.kid["user"]))
         if left is None:

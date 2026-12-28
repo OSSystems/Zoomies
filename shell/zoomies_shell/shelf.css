@@ -206,6 +206,26 @@ window.flat.background {
   background-color: #ffd166;
 }
 
+.card button.volume-key {
+  background-color: #ffd166;
+  border-radius: 999px;
+  box-shadow: 0 4px 0 alpha(#1d3557, 0.14);
+  font-size: 30px;
+  font-weight: bold;
+  min-width: 56px;
+  min-height: 56px;
+  padding: 0;
+}
+
+.volume-bar {
+  background-color: alpha(#1d3557, 0.15);
+  border-radius: 999px;
+}
+
+.volume-bar.on {
+  background-color: #2a9d4a;
+}
+
 .card flowboxchild {
   padding: 0;
   outline: none;

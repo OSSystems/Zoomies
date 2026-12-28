@@ -44,6 +44,7 @@ A screen full of big tiles, one per game, and nothing else to get lost in.
 - Try the Tux table in Pinball, break bricks in KBreakOut or match
   colors in Klickety.
 - TurboWarp, to make their own games and stories with Scratch blocks.
+- A volume button, and the keyboard's volume keys, even inside a game.
 - No internet, unless you open it for them.
 - Nothing to break: apart from saved games and Scratch projects, the computer
   forgets what a little kid changed each time it starts.

@@ -162,6 +162,21 @@ pkgs.testers.runNixOSTest {
         )
 
 
+    def pactl(user, command):
+        return (
+            f"runuser -u {user} -- env LC_ALL=C XDG_RUNTIME_DIR=/run/user/$(id -u {user}) pactl {command}"
+        )
+
+
+    def volume_becomes(user, level, mute="no"):
+        machine.wait_until_succeeds(
+            pactl(user, "get-sink-volume @DEFAULT_SINK@") + f" | grep -q ' {level}% '", timeout=20
+        )
+        machine.wait_until_succeeds(
+            pactl(user, "get-sink-mute @DEFAULT_SINK@") + f" | grep -q 'Mute: {mute}'", timeout=20
+        )
+
+
     def set_pin(old, new):
         return f"printf '{old}\\n{new}\\n' | " + as_parent("zoomies-profile set-pin --stdin")
 
@@ -262,6 +277,58 @@ pkgs.testers.runNixOSTest {
         machine.succeed("pkill -u ana -f zoomies-test-game")
         machine.sleep(2)
         machine.succeed("pgrep -u ana -f zoomies-launcher")
+
+    with subtest("the volume button and keys make it louder and quieter"):
+        machine.wait_until_succeeds(pactl("ana", "get-sink-volume @DEFAULT_SINK@"), timeout=60)
+        machine.succeed(pactl("ana", "set-sink-volume @DEFAULT_SINK@ 40%"))
+        # The first answer may have come before the sound server was ready.
+        machine.sleep(6)
+        machine.screenshot("launcher-volume-button")
+        machine.send_key("volumeup")
+        volume_becomes("ana", 50)
+        machine.send_key("audiomute")
+        volume_becomes("ana", 50, mute="yes")
+        machine.send_key("audiomute")
+        volume_becomes("ana", 50)
+        machine.send_key("audiomute")
+        volume_becomes("ana", 50, mute="yes")
+        machine.send_key("volumeup")
+        volume_becomes("ana", 60)
+        for _ in range(6):
+            machine.send_key("volumeup")
+        volume_becomes("ana", 100)
+        machine.send_key("volumedown")
+        volume_becomes("ana", 90)
+
+    with subtest("a little kid changes the volume on the screen"):
+        # Down goes to switching player, and the volume is left of it.
+        machine.send_key("down")
+        machine.send_key("left")
+        machine.sleep(1)
+        machine.send_key("ret")
+        machine.sleep(2)
+        machine.screenshot("launcher-volume")
+        machine.send_key("ret")
+        volume_becomes("ana", 100)
+        machine.send_key("esc")
+        machine.sleep(1)
+
+    with subtest("the volume keys work above a game, with other keys held"):
+        machine.succeed("${asGame} ana ${lib.getExe pkgs.foot} --title zoomies-test-game >/dev/null 2>&1 &")
+        machine.wait_until_succeeds("pgrep -u ana -f zoomies-test-game")
+        machine.sleep(3)
+        machine.send_key("a-volumedown")
+        volume_becomes("ana", 90)
+        machine.succeed("pkill -u ana -f zoomies-test-game")
+        machine.sleep(2)
+
+    with subtest("the volume service hears nothing but the volume keys"):
+        pid = machine.succeed("systemctl show -P MainPID zoomies-volume-keys").strip()
+        reads = f"awk '/^syscr/ {{ print $2 }}' /proc/{pid}/io"
+        before = int(machine.succeed(reads))
+        machine.send_chars("jkjkjkjk")
+        machine.sleep(1)
+        assert int(machine.succeed(reads)) == before, "the service read keys a kid typed"
 
     def corners(name):
         with Image.open(f"{machine.out_dir}/{name}.png") as shot:
@@ -674,6 +741,24 @@ pkgs.testers.runNixOSTest {
         machine.succeed(in_max_x("xdotool key Escape"))
         machine.wait_until_fails(in_max_x('xdotool search --onlyvisible --name "^Apps$"'))
 
+    with subtest("the shelf's volume button and the keys work for older kids"):
+        machine.wait_until_succeeds(pactl("max", "get-sink-volume @DEFAULT_SINK@"))
+        machine.succeed(pactl("max", "set-sink-volume @DEFAULT_SINK@ 40%"))
+        machine.sleep(6)
+        # Left of switching player and turning off.
+        width = int(box["WIDTH"])
+        machine.succeed(in_max_x(f"xdotool mousemove {width - 170} {top + int(box['HEIGHT']) // 2} click 1"))
+        machine.wait_until_succeeds(in_max_x('xdotool search --onlyvisible --name "^Volume$"'))
+        machine.sleep(1)
+        machine.send_key("ret")
+        volume_becomes("max", 50)
+        machine.send_key("volumeup")
+        volume_becomes("max", 60)
+        machine.sleep(1)
+        machine.screenshot("older-volume")
+        machine.succeed(in_max_x("xdotool key Escape"))
+        machine.wait_until_fails(in_max_x('xdotool search --onlyvisible --name "^Volume$"'))
+
     with subtest("a game covers the shelf until the older kid closes it"):
         machine.succeed(in_max_x(
             "${pkgs.glib.bin}/bin/gio launch /run/current-system/sw/share/applications/neverball.desktop"
@@ -751,6 +836,7 @@ pkgs.testers.runNixOSTest {
         machine.fail("test -e /home/ana/junk")
         machine.fail("test -e /home/ana/Downloads/junk")
         machine.succeed("test -e /home/ana/Downloads/project.sb3")
+        machine.succeed("test -e /home/ana/.local/state/wireplumber/default-routes")
         machine.fail("test -e /home/zoe/junk")
         machine.succeed("test -e /home/max/homework.odt")
 

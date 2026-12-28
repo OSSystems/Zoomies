@@ -238,6 +238,28 @@ button:focus {
   font-weight: bold;
 }
 
+.volume-face {
+  font-family: "Noto Color Emoji";
+  font-size: 56px;
+}
+
+.big-button.volume-key {
+  background: #ffe066;
+  font-size: 44px;
+  min-width: 72px;
+  min-height: 72px;
+  padding: 0;
+}
+
+.volume-bar {
+  background: alpha(#1d3557, 0.15);
+  border-radius: 999px;
+}
+
+.volume-bar.on {
+  background: #2a9d4a;
+}
+
 .pin {
   font-size: 36px;
   min-width: 260px;
