@@ -1,6 +1,7 @@
-# Installed machines follow this repository's main branch. Only the hosts
-# import this: a NixOS machine that uses the modules has its own flake to
-# follow.
+# Installed machines follow the stable branch, which only moves when a release
+# is published, so work merged to main never reaches a family untested. Only
+# the hosts import this: a NixOS machine that uses the modules has its own
+# flake to follow.
 { hostName, ... }:
 
 {
@@ -13,7 +14,7 @@
   };
   system.autoUpgrade = {
     enable = true;
-    flake = "github:OSSystems/zoomies#${hostName}";
+    flake = "github:OSSystems/zoomies/stable#${hostName}";
     # Switching in place would restart the greeter in a kid's session; the
     # new system starts with the next boot instead.
     operation = "boot";

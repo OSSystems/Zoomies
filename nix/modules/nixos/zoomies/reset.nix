@@ -31,11 +31,13 @@ in
   options.zoomies.resetHomes = {
     enable = lib.mkOption {
       default = true;
-      description = "Wipe little kids' homes at boot, keeping only game data.";
+      description = "Wipe little kids' homes at boot, keeping only saves and projects.";
       type = lib.types.bool;
     };
     keep = lib.mkOption {
       default = [
+        # Scratch projects: TurboWarp asks the kid where to save them.
+        "*.sb3"
         ".config/emilia"
         ".config/gcompris-qt"
         ".config/kbreakoutrc"
@@ -51,7 +53,11 @@ in
         ".pingus"
         ".tuxpaint"
       ];
-      description = "Paths, relative to each kid's home, that survive the reset.";
+      description = ''
+        Paths, relative to each kid's home, that survive the reset. An entry
+        such as `*.sb3` keeps the files whose name ends that way, in any
+        folder.
+      '';
       type = lib.types.listOf lib.types.str;
     };
   };

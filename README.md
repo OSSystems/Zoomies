@@ -45,8 +45,8 @@ A screen full of big tiles, one per game, and nothing else to get lost in.
   colors in Klickety.
 - TurboWarp, to make their own games and stories with Scratch blocks.
 - No internet, unless you open it for them.
-- Nothing to break: apart from saved games, the computer forgets what a
-  little kid changed each time it starts.
+- Nothing to break: apart from saved games and Scratch projects, the computer
+  forgets what a little kid changed each time it starts.
 
 ### Older kids: a desktop for study and play
 

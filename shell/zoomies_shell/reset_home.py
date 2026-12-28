@@ -1,7 +1,9 @@
 """Wipe a kid's home at boot, keeping only the listed game data.
 
 Paths in the keep list are relative to the home directory and may be nested
-(".config/supertuxkart"); their parents are kept as directories, everything
+(".config/supertuxkart"); their parents are kept as directories. An entry
+that starts with "*", such as "*.sb3", keeps the files whose name ends that
+way in any folder, for apps that let the kid choose where to save. Everything
 else is removed. Symlinks are removed, never followed.
 """
 
@@ -21,16 +23,19 @@ def remove(path):
         os.unlink(path)
 
 
-def prune(directory, keep, prefix=""):
+def prune(directory, keep, endings=(), prefix=""):
     for entry in os.listdir(directory):
         rel = prefix + entry
         path = os.path.join(directory, entry)
         if rel in keep:
             continue
-        if any(k.startswith(rel + "/") for k in keep) and (
-            os.path.isdir(path) and not os.path.islink(path)
-        ):
-            prune(path, keep, rel + "/")
+        if os.path.isdir(path) and not os.path.islink(path):
+            parent = any(k.startswith(rel + "/") for k in keep)
+            if parent or endings:
+                prune(path, keep, endings, rel + "/")
+                if parent or os.listdir(path):
+                    continue
+        elif entry.endswith(endings) and not os.path.islink(path):
             continue
         remove(path)
 
@@ -38,10 +43,13 @@ def prune(directory, keep, prefix=""):
 def reset(home, keep):
     if not os.path.isdir(home):
         return
-    keep = {os.path.normpath(k).lstrip("/") for k in keep}
+    endings = tuple(k[1:] for k in keep if k.startswith("*"))
+    if "" in endings:
+        sys.exit("a keep entry must say how the file names end")
+    keep = {os.path.normpath(k).lstrip("/") for k in keep if not k.startswith("*")}
     if any(k.startswith("..") for k in keep):
         sys.exit("keep paths must stay inside the home directory")
-    prune(home, keep)
+    prune(home, keep, endings)
 
 
 def main():
