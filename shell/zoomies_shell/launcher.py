@@ -62,7 +62,6 @@ class Launcher(Gtk.ApplicationWindow):
             # Room for the focus ring, which the scroller would clip.
             margin_top=14,
             margin_bottom=14,
-            halign=Gtk.Align.CENTER,
             valign=Gtk.Align.CENTER,
             row_homogeneous=True,
             column_homogeneous=True,
@@ -78,7 +77,13 @@ class Launcher(Gtk.ApplicationWindow):
             self.grid.attach(empty, 0, 0, 1, 1)
         for index, info in enumerate(games):
             self.grid.attach(self._tile(info), index % columns, index // columns, 1, 1)
-        scroller = ui.scroller(self.grid, vexpand=True)
+        # Centred between two spacers: aligned to the centre, the grid's height
+        # is worked out for the whole window's width, where a long name takes
+        # one line, and its second line is then cut off.
+        row = Gtk.Box()
+        for widget in (Gtk.Box(hexpand=True), self.grid, Gtk.Box(hexpand=True)):
+            row.append(widget)
+        scroller = ui.scroller(row, vexpand=True)
         page.append(scroller)
 
         bottom = Gtk.Box(spacing=16)
