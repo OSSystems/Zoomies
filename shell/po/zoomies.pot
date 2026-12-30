@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 09:30-0300\n"
+"POT-Creation-Date: 2026-12-28 13:56-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -200,6 +200,51 @@ msgstr ""
 msgid "Type the kid's name first."
 msgstr ""
 
+msgid "Islands"
+msgstr ""
+
+msgid "Pick a game!"
+msgstr ""
+
+msgid "Pick an island!"
+msgstr ""
+
+msgid "Race"
+msgstr ""
+
+msgid "Ready, set… zoom!"
+msgstr ""
+
+msgid "Arcade"
+msgstr ""
+
+msgid "Jump, bounce, boing!"
+msgstr ""
+
+msgid "Puzzles"
+msgstr ""
+
+msgid "Let's think together!"
+msgstr ""
+
+msgid "Create"
+msgstr ""
+
+msgid "What shall we make?"
+msgstr ""
+
+msgid "Learn"
+msgstr ""
+
+msgid "I wonder why…"
+msgstr ""
+
+msgid "More games"
+msgstr ""
+
+msgid "What is in here?"
+msgstr ""
+
 msgid "only kids change their PIN here"
 msgstr ""
 
@@ -219,9 +264,6 @@ msgstr ""
 msgid ""
 "No games here yet.\n"
 "Ask a grown-up to add some!"
-msgstr ""
-
-msgid "Pick a game!"
 msgstr ""
 
 msgid "My PIN"
@@ -475,9 +517,6 @@ msgid ""
 msgstr ""
 
 msgid "Write and study"
-msgstr ""
-
-msgid "Create"
 msgstr ""
 
 msgid "Make tables"

@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: zoomies\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 09:30-0300\n"
+"POT-Creation-Date: 2026-12-28 13:56-0300\n"
 "PO-Revision-Date: 2026-11-15 00:00-0300\n"
 "Last-Translator: Zoomies\n"
 "Language-Team: Brazilian Portuguese\n"
@@ -208,6 +208,51 @@ msgstr "Pronto"
 msgid "Type the kid's name first."
 msgstr "Digite primeiro o nome da criança."
 
+msgid "Islands"
+msgstr "Ilhas"
+
+msgid "Pick a game!"
+msgstr "Escolha um jogo!"
+
+msgid "Pick an island!"
+msgstr "Escolha uma ilha!"
+
+msgid "Race"
+msgstr "Corrida"
+
+msgid "Ready, set… zoom!"
+msgstr "Preparar… já!"
+
+msgid "Arcade"
+msgstr "Fliperama"
+
+msgid "Jump, bounce, boing!"
+msgstr "Pula, quica, boing!"
+
+msgid "Puzzles"
+msgstr "Enigmas"
+
+msgid "Let's think together!"
+msgstr "Vamos pensar juntos!"
+
+msgid "Create"
+msgstr "Criar"
+
+msgid "What shall we make?"
+msgstr "O que vamos criar?"
+
+msgid "Learn"
+msgstr "Aprender"
+
+msgid "I wonder why…"
+msgstr "Por que será?"
+
+msgid "More games"
+msgstr "Mais jogos"
+
+msgid "What is in here?"
+msgstr "O que tem aqui?"
+
 msgid "only kids change their PIN here"
 msgstr "só crianças trocam o PIN aqui"
 
@@ -230,9 +275,6 @@ msgid ""
 msgstr ""
 "Ainda não há jogos aqui.\n"
 "Peça a um adulto para colocar alguns!"
-
-msgid "Pick a game!"
-msgstr "Escolha um jogo!"
 
 msgid "My PIN"
 msgstr "Meu PIN"
@@ -488,9 +530,6 @@ msgstr ""
 
 msgid "Write and study"
 msgstr "Escrever e estudar"
-
-msgid "Create"
-msgstr "Criar"
 
 msgid "Make tables"
 msgstr "Fazer tabelas"

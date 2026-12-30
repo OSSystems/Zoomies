@@ -68,6 +68,8 @@ python3Packages.buildPythonApplication {
     for art in ${../../../assets/mascot}/*.svg; do
       sed 's|<rect [^>]*fill="#e9faf4"/>||' "$art" > $out/share/zoomies/$(basename "$art")
     done
+    cp -r ${../../../assets/covers} $out/share/zoomies/covers
+    cp -r ${../../../assets/islands} $out/share/zoomies/islands
   '';
   preBuild = ''
     for po in po/*.po; do

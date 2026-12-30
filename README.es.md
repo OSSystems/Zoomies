@@ -33,11 +33,12 @@ guardadas y el tiempo de juego de cada niño se mantienen separados.
 
 ### Niños pequeños: solo los juegos
 
-Una pantalla llena de botones grandes, uno por juego, y nada más en lo que
-perderse.
+Un cielo de islas flotantes, una por cada tipo de juego, y nada más en lo que
+perderse. Zip vuela a la isla que elige el niño, y sus juegos aparecen como
+botones grandes.
 
 <p align="center">
-  <img src="assets/screenshots/es/games.png" alt="La pantalla de los niños pequeños: botones grandes con los juegos" width="720">
+  <img src="assets/screenshots/es/games.png" alt="La pantalla de los niños pequeños: islas flotantes con los juegos, y Zip en una de ellas" width="720">
 </p>
 
 - Juegos para correr, saltar, pintar y aprender: SuperTuxKart, SuperTux,

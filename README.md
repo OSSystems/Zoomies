@@ -32,10 +32,12 @@ apart for each kid.
 
 ### Little kids: just the games
 
-A screen full of big tiles, one per game, and nothing else to get lost in.
+A sky of floating islands, one for each kind of game, and nothing else to
+get lost in. Zip flies to the island a kid picks, and its games show as big
+tiles.
 
 <p align="center">
-  <img src="assets/screenshots/en/games.png" alt="The little kids' screen: big game tiles" width="720">
+  <img src="assets/screenshots/en/games.png" alt="The little kids' screen: floating islands with games, and Zip on one of them" width="720">
 </p>
 
 - Games to race, jump, paint and learn: SuperTuxKart, SuperTux, Extreme Tux

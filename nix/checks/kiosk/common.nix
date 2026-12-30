@@ -6,12 +6,14 @@
 
 let
   # A stand-in game: a real window that covers the launcher, cheap to start.
-  game = pkgs.makeDesktopItem {
-    categories = [ "Game" ];
-    desktopName = "Aaa Test Game";
-    exec = "${lib.getExe pkgs.foot} --title zoomies-test-game";
-    name = "zoomies-test-game";
-  };
+  standIn =
+    name: desktopName: category:
+    pkgs.makeDesktopItem {
+      inherit desktopName name;
+      categories = [ "Game" ] ++ lib.optional (category != null) category;
+      exec = "${lib.getExe pkgs.foot} --title ${name}";
+    };
+  game = standIn "zoomies-test-game" "Aaa Test Game" null;
 
   # Talks to greetd directly, bypassing the greeter, to prove PAM itself
   # decides who gets in. An optional second argument answers the password
@@ -235,7 +237,16 @@ in
             avatar = "🦊";
             dailyMinutes = 60;
           };
-          ben.avatar = "🐼";
+          ben = {
+            avatar = "🐼";
+            # Enough kinds of games for the islands map.
+            games = [
+              game
+              (standIn "zoomies-test-arcade" "Arcade Test" "ArcadeGame")
+              (standIn "zoomies-test-puzzle" "Puzzle Test" "LogicGame")
+              (standIn "zoomies-test-puzzle-two" "Second Puzzle Test" "BoardGame")
+            ];
+          };
           lia.avatar = "🦄";
         };
         parent.initialHashedPassword = "$y$j9T$3WW/k1HS/Ed6c6kwRa2ZP/$rNZyoGDfB9pcnRP3J/BeYYy2AjCMPPQ4CVQgZnLVdz3";
