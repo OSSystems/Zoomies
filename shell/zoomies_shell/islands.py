@@ -63,6 +63,39 @@ def group(games):
     return {island: found[island] for island in ISLANDS if island in found}
 
 
+class Mouse:
+    """Tells when the mouse may pick an island.
+
+    A mouse nobody holds still moves a little: someone bumps the table, or a
+    remote control box shakes it to keep the PC awake. Once the keys or a
+    gamepad pick, the mouse rests until it gets far from where they left it.
+    """
+
+    WAKE = 40
+
+    def __init__(self):
+        self.at = None
+        self.resting = True
+        self.left = None
+
+    def rest(self):
+        self.resting = True
+        self.left = self.at
+
+    def wake(self):
+        self.resting = False
+
+    def moved(self, x, y):
+        """Whether the mouse that is now there picks what is under it. GTK
+        also reports one that stands still when the islands appear under it."""
+        before, self.at = self.at, (x, y)
+        if self.left is None:
+            self.left = self.at
+        if self.resting and math.dist(self.left, self.at) >= self.WAKE:
+            self.wake()
+        return not self.resting and math.dist(before, self.at) > 1
+
+
 # An island's drawing is this many units on each side, its grass in the middle.
 SIDE = 250
 
