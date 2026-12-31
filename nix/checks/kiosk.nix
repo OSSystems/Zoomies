@@ -846,6 +846,16 @@ pkgs.testers.runNixOSTest {
             machine.sleep(1)
             point(500, 500)
             machine.sleep(1)
+        # So does one that comes back from the buttons below the map, where
+        # it rested while the keys were in use.
+        point(500, 960)
+        machine.sleep(1)
+        machine.send_key("right")
+        machine.sleep(1)
+        machine.send_key("left")
+        machine.sleep(1)
+        point(500, 700)
+        machine.sleep(2)
         machine.send_key("ret")
         machine.sleep(2)
         machine.send_key("ret")
