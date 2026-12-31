@@ -176,14 +176,16 @@ class IslandMap(Gtk.Widget):
             button = Gtk.Button(child=layers, css_classes=["island"])
             button.connect("clicked", lambda _button, i=index: self.open(i))
             focus = Gtk.EventControllerFocus()
-            focus.connect("enter", lambda _controller, i=index: self._visit(i))
+            focus.connect("enter", lambda _controller, i=index: self._focused(i))
+            focus.connect("leave", lambda _controller: self.mouse.rest())
             button.add_controller(focus)
             button.set_parent(self)
             self.arts.append(drawing)
             self.buttons.append(button)
-        self.pointer = None
+        self.mouse = islands.Mouse()
         pointer = Gtk.EventControllerMotion()
         pointer.connect("motion", self._point)
+        pointer.connect("leave", lambda _controller: self.mouse.away())
         self.add_controller(pointer)
         self.back = ui.big_button(_("Islands"), "subtle", "⬅️")
         self.back.connect("clicked", lambda *_args: self.close())
@@ -205,17 +207,19 @@ class IslandMap(Gtk.Widget):
     # ---------- picking ----------
 
     def _point(self, _controller, x, y):
-        """Zip comes to the island a mouse moves to. GTK also reports a mouse
-        that rests when the islands appear under it, and that one must not
-        take the focus from the arrow keys."""
-        moved = self.pointer is not None and math.dist(self.pointer, (x, y)) > 1
-        self.pointer = (x, y)
-        if not moved or self.opened:
+        """Zip comes to the island a mouse moves to."""
+        if not self.mouse.moved(x, y) or self.opened:
             return
         for index, button in enumerate(self.buttons):
             found, box = button.compute_bounds(self)
             if index != self.current and found and box.contains_point(_point(x, y)):
                 button.grab_focus()
+                # The focus that moved for the mouse put it to rest.
+                self.mouse.wake()
+
+    def _focused(self, index):
+        self.mouse.rest()
+        self._visit(index)
 
     def _visit(self, index):
         if self.opened or (index == self.current and self.zip is not None):

@@ -149,6 +149,16 @@ pkgs.testers.runNixOSTest {
         machine.send_key("ret")
 
 
+    def point(x, y):
+        """Moves the mouse there, in thousandths of the screen."""
+        places = [
+            {"type": "abs", "data": {"axis": axis, "value": place * 32767 // 1000}}
+            for axis, place in (("x", x), ("y", y))
+        ]
+        assert machine.qmp_client is not None
+        machine.qmp_client.send("input-send-event", {"events": places})  # type: ignore
+
+
     def enter_pin(pin):
         machine.send_key("ctrl-alt-p")
         machine.sleep(2)
@@ -826,6 +836,43 @@ pkgs.testers.runNixOSTest {
         machine.send_key("ret")
         machine.wait_until_succeeds("pgrep -u ben -f zoomies-test-arcade")
         machine.succeed("pkill -u ben -f zoomies-test-arcade")
+        # A mouse that shakes over Puzzles leaves Zip where the keys sent him.
+        point(500, 500)
+        machine.sleep(2)
+        machine.send_key("esc")
+        machine.sleep(1)
+        for _ in range(3):
+            point(492, 492)
+            machine.sleep(1)
+            point(500, 500)
+            machine.sleep(1)
+        # So does one that comes back from the buttons below the map, where
+        # it rested while the keys were in use.
+        point(500, 960)
+        machine.sleep(1)
+        machine.send_key("right")
+        machine.sleep(1)
+        machine.send_key("left")
+        machine.sleep(1)
+        point(500, 700)
+        machine.sleep(2)
+        machine.send_key("ret")
+        machine.sleep(2)
+        machine.send_key("ret")
+        machine.wait_until_succeeds("pgrep -u ben -f zoomies-test-arcade")
+        machine.succeed("pkill -u ben -f zoomies-test-arcade")
+        machine.sleep(2)
+        # One that somebody moves brings him there.
+        machine.send_key("esc")
+        machine.sleep(1)
+        for x in range(510, 570, 10):
+            point(x, 500)
+        machine.sleep(2)
+        machine.send_key("ret")
+        machine.sleep(2)
+        machine.send_key("ret")
+        machine.wait_until_succeeds("pgrep -u ben -f zoomies-test-puzzle")
+        machine.succeed("pkill -u ben -f zoomies-test-puzzle")
         log_out("ben")
 
     with subtest("rules that cannot be read end a running session"):
