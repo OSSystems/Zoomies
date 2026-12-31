@@ -82,13 +82,27 @@ class Mouse(unittest.TestCase):
 
     def test_an_awake_one_picks_at_the_smallest_move(self):
         self.mouse.moved(600, 300)
-        self.assertTrue(self.mouse.moved(602, 300))
-        self.assertFalse(self.mouse.moved(602, 300))
+        self.assertTrue(self.mouse.moved(601, 300))
+        self.assertFalse(self.mouse.moved(601, 300))
 
     def test_the_keys_put_it_back_to_rest(self):
         self.mouse.moved(600, 300)
         self.mouse.rest()
         self.assertFalse(self.mouse.moved(610, 300))
+
+    def test_one_that_shakes_back_onto_the_map_leaves_the_keys_alone(self):
+        self.mouse.moved(100, 300)
+        self.mouse.away()
+        self.mouse.rest()
+        for _ in range(3):
+            self.assertFalse(self.mouse.moved(500, 300))
+            self.mouse.away()
+
+    def test_an_awake_one_that_comes_back_picks_again(self):
+        self.mouse.moved(600, 300)
+        self.mouse.away()
+        self.assertFalse(self.mouse.moved(100, 300))
+        self.assertTrue(self.mouse.moved(102, 300))
 
     def test_the_first_report_never_picks(self):
         for prepare in (lambda mouse: None, islands.Mouse.rest):

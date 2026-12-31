@@ -85,6 +85,10 @@ class Mouse:
     def wake(self):
         self.resting = False
 
+    def away(self):
+        """It left the map, and where it goes there is not reported."""
+        self.at = None
+
     def moved(self, x, y):
         """Whether the mouse that is now there picks what is under it. GTK
         also reports one that stands still when the islands appear under it."""
@@ -93,7 +97,7 @@ class Mouse:
             self.left = self.at
         if self.resting and math.dist(self.left, self.at) >= self.WAKE:
             self.wake()
-        return not self.resting and math.dist(before, self.at) > 1
+        return not self.resting and before not in (None, self.at)
 
 
 # An island's drawing is this many units on each side, its grass in the middle.

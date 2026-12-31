@@ -185,6 +185,7 @@ class IslandMap(Gtk.Widget):
         self.mouse = islands.Mouse()
         pointer = Gtk.EventControllerMotion()
         pointer.connect("motion", self._point)
+        pointer.connect("leave", lambda _controller: self.mouse.away())
         self.add_controller(pointer)
         self.back = ui.big_button(_("Islands"), "subtle", "⬅️")
         self.back.connect("clicked", lambda *_args: self.close())
