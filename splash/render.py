@@ -7,7 +7,6 @@ screen; the theme scales them once at start, not on every frame.
 Usage: render.py ZIP_SVG FLYING_SVG SCRIPT OUT_DIR
 """
 
-import math
 import subprocess
 import sys
 import xml.etree.ElementTree as ET

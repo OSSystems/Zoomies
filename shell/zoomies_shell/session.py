@@ -1,7 +1,6 @@
 """Reaching into the session of a kid from the system's services."""
 
 import pwd
-import subprocess
 
 
 def command(user, *argv):

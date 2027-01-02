@@ -285,7 +285,7 @@ class Session:
                     ),
                     lambda c, r: c.activate_connection_finish(r),
                 )
-                return self.until_active(active, device, reasons=reasons)
+                return self.until_active(active, reasons=reasons)
             finally:
                 device.handler_disconnect(handler)
         # A new password replaces what was saved.
@@ -326,11 +326,11 @@ class Session:
                 ),
                 lambda c, r: c.add_and_activate_connection_finish(r),
             )
-            return self.until_active(active, device, forget=uuid, reasons=reasons)
+            return self.until_active(active, forget=uuid, reasons=reasons)
         finally:
             device.handler_disconnect(handler)
 
-    def until_active(self, active, device, forget=None, reasons=None):
+    def until_active(self, active, forget=None, reasons=None):
         """Wait for a connection to come up; if it fails, delete the new
         connection `forget` names by its UUID."""
 

@@ -794,10 +794,10 @@ class PinPad(Gtk.Box):
     is empty again by then, so a PIN never stays on the screen.
     """
 
-    def __init__(self, on_submit, placeholder=None, kind="digits"):
+    def __init__(self, on_submit, kind="digits"):
         super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=16)
         self.on_submit = on_submit
-        self.entry = pin_entry(placeholder or _("PIN"))
+        self.entry = pin_entry(_("PIN"))
         self.entry.connect("activate", lambda *_args: self.submit())
         self.append(self.entry)
         self.message = message_label()

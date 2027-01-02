@@ -61,7 +61,7 @@ class ChangePin(Gtk.Box):
 
 
 class Window(Gtk.ApplicationWindow):
-    def __init__(self, app, config, kid):
+    def __init__(self, app, kid):
         super().__init__(application=app, title=_("My PIN"))
         page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, css_classes=["page"])
         self.overlay = ui.Overlay(page, ui.sky(60, strength=0.6))
@@ -92,4 +92,4 @@ class Window(Gtk.ApplicationWindow):
 def main():
     config = state.load_config()
     kid = state.current_kid(config)
-    ui.run("org.zoomies.ChangePin", lambda app: Window(app, config, kid))
+    ui.run("org.zoomies.ChangePin", lambda app: Window(app, kid))

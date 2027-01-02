@@ -91,9 +91,8 @@ def kids_by_user(config=None):
     return {kid["user"]: kid for kid in config["kids"]}
 
 
-def desktop_users(config=None):
-    config = config or load_config()
-    return {desktop["user"] for desktop in config.get("desktops", [])}
+def desktop_users():
+    return {desktop["user"] for desktop in load_config().get("desktops", [])}
 
 
 def current_kid(config):
@@ -134,11 +133,11 @@ def save_policy(policy):
     write_json(POLICY, policy, mode=0o664)
 
 
-def calm_screen(policy=None):
+def calm_screen():
     """Grown-ups can stop everything that moves on its own: the drifting
     clouds, Zip's loops and the cape on the older kids' desktop."""
     try:
-        return bool((policy or load_policy()).get("calm", False))
+        return bool(load_policy().get("calm", False))
     except BrokenPolicy:
         return False
 
