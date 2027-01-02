@@ -31,7 +31,7 @@ HIGHLIGHT = re.compile(
     r"initrd-switch-root|session-\d+\.scope|systemd-poweroff|systemd-reboot"
 )
 # Events whose next seconds are worth a close look.
-ANCHOR = re.compile(r"^kernel starts$|zoomies-splash-takeoff.service start$|plymouth-(poweroff|reboot).service start$|^» ")
+ANCHOR = re.compile(r"^kernel starts$|zoomies-splash-takeoff.service start$|zoomies-splash-(poweroff|reboot).service start$|^» ")
 KERNEL = re.compile(r"fbcon|simpledrm|efifb|vesafb|virtio_gpu|bochs|\[drm\]|Console: switching")
 
 
