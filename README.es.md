@@ -96,8 +96,9 @@ tienes que ser tú quien diga «se acabó el tiempo».
 
 ## Lo que Zoomies no hace
 
-- **Las caritas no son contraseñas.** Nada impide que un niño elija la
-  carita de otro y use su tiempo.
+- **Las caritas no son contraseñas.** Sin un PIN, nada impide que un niño
+  elija la carita de otro y use su tiempo. En el panel de los adultos puedes
+  dar a cada niño un PIN de números o de dibujos.
 - **El filtro de internet no es un candado.** Mantiene los sitios para
   adultos y los peligrosos fuera de la navegación de cada día, pero no
   sustituye que estés cerca.
