@@ -1,7 +1,7 @@
 # `nix run .#nixosConfigurations.zoomies.config.system.build.vm` for trying
 # the kiosk. Sample profiles cover every screen time state; the known PIN and
 # open root login exist only here, never in the published image. The shared
-# shell folder and SSH serve hacking on the shell; see the README.
+# shell folder and SSH serve hacking on the shell; see DEVELOPMENT.md.
 { lib, pkgs, ... }:
 
 let
