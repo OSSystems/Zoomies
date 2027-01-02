@@ -37,7 +37,7 @@ jobs:
   # tests run there too, and the store is shared between runs. The action
   # builds its attributes one after another, so each check gets its own job
   # to run in parallel and report its own status. The VM tests peak at
-  # about 11 GiB of guest memory together, so the host needs no
+  # about 15 GiB of guest memory together, so the host needs no
   # max-parallel.
   checks:
     name: ${{ matrix.check }}
@@ -47,11 +47,14 @@ jobs:
       fail-fast: false
       matrix:
         check:
+          - desktops
           - installer
           - kiosk
           - kiosk-memory
           - nixos-zoomies
+          - shell-tests
           - splash
+          - switch
           - transitions
           - translations
     steps:
