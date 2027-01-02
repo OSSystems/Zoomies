@@ -139,7 +139,7 @@ class Admin:
             self.authorize(uid, message)
             return getattr(self, action.replace("-", "_"))(message)
         if action == "set-pin":
-            return self.set_pin(uid, message)
+            return self.set_pin(message)
         if action in NETWORK_ACTIONS:
             # Before the first PIN, the wizard sets up Wi-Fi with nothing
             # to protect yet, like the PIN itself.
@@ -173,7 +173,7 @@ class Admin:
             return getattr(self, action.replace("-", "_"))(message)
         raise Refused(f"unknown action {action!r}")
 
-    def set_pin(self, uid, message):
+    def set_pin(self, message):
         new = str(message.get("new", ""))
         if not PIN.fullmatch(new):
             raise Refused(N_("the PIN must be 4 to 12 digits"))
