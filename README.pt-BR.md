@@ -95,8 +95,9 @@ ser você a dizer "acabou o tempo".
 
 ## O que o Zoomies não faz
 
-- **Rostinhos não são senhas.** Nada impede uma criança de escolher o
-  rostinho de outra e usar o tempo dela.
+- **Rostinhos não são senhas.** Sem um PIN, nada impede uma criança de
+  escolher o rostinho de outra e usar o tempo dela. No painel dos adultos,
+  você pode dar a cada criança um PIN de números ou de figuras.
 - **O filtro da internet não é uma tranca.** Ele mantém os sites adultos e
   perigosos fora da navegação do dia a dia, mas não substitui você por
   perto.

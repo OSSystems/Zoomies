@@ -95,8 +95,9 @@ one who says "time's up".
 
 ## What Zoomies does not do
 
-- **Faces are not passwords.** Nothing stops one kid from picking another's
-  face and using their play time.
+- **Faces are not passwords.** Without a PIN, nothing stops one kid from
+  picking another's face and using their play time. You can give a kid a PIN
+  of digits or pictures in the grown-ups panel.
 - **The web filter is not a lock.** It keeps adult and dangerous sites out
   of everyday browsing, but it does not replace you being around.
 - **It does not watch your kids.** Zoomies counts play time, but it does
