@@ -999,18 +999,3 @@ msgstr "Conectado"
 
 msgid "Not plugged in"
 msgstr "Não conectado"
-
-#~ msgid "Set this network up with More settings."
-#~ msgstr "Configure esta rede em Mais configurações."
-
-#~ msgid "More settings"
-#~ msgstr "Mais configurações"
-
-#~ msgid "IP address, proxy, VPN"
-#~ msgstr "Endereço IP, proxy, VPN"
-
-#~ msgid "📅 Week"
-#~ msgstr "📅 Semana"
-
-#~ msgid "📅 Special days"
-#~ msgstr "📅 Dias especiais"
